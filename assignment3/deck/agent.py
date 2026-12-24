@@ -72,12 +72,12 @@ class Trace(AgentMiddleware):
 
 
 def permissions(run: str) -> list:
-    """The agent may write one file, its outline, and may not read earlier runs. First match wins."""
+    """The agent may write one file, its outline, and may not read earlier runs or rebuilds. First match wins."""
     return [
         FilesystemPermission(operations=["write"], paths=[f"{run}/outline.json"]),
         FilesystemPermission(operations=["write"], paths=["/**"], mode="deny"),
         FilesystemPermission(operations=["read"], paths=[run, f"{run}/**"]),
-        FilesystemPermission(operations=["read"], paths=["/runs/**"], mode="deny"),
+        FilesystemPermission(operations=["read"], paths=["/runs/**", "/rebuilds/**"], mode="deny"),
     ]
 
 

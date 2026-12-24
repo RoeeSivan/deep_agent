@@ -56,13 +56,24 @@ class BuildSession:
             return {"status": "stopped", "path": None, "slide_count": 0,
                     "problems": self.last["problems"] if self.last else [],
                     "message": f"No build: {reason}. Write the final report now."}
-        result = build_deck_file(self.workspace, self.run_dir, spec_path, output_name, self.brief)
+        if self._outside_run(spec_path):
+            result = {"status": "rejected_path", "path": None, "slide_count": 0, "problems": [
+                {"check": "path", "slide_id": None, "detail": "spec_path must be an outline written in this run"}]}
+        else:
+            result = build_deck_file(self.workspace, self.run_dir, spec_path, output_name, self.brief)
         if result["status"] in ("ok", "needs_fix"):
             self._report_round(result, output_name)
             result["repair_rounds_left"] = MAX_REPAIRS + 1 - len(self.rounds)
         else:
             self._report_refusal(result, spec_path, output_name)
         return result
+
+    def _outside_run(self, spec_path: str) -> bool:
+        """True for an existing outline of another run. Bad or missing paths are reported by build_deck_file."""
+        try:
+            return not resolve_spec(self.workspace, spec_path).is_relative_to(self.run_dir.resolve())
+        except PathRejected:
+            return False
 
     def _report_round(self, result, output_name):
         spec_file = (self.run_dir / output_name).with_suffix(".spec.json")

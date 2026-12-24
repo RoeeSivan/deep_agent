@@ -15,3 +15,6 @@ __pycache__/
 .DS_Store
 ~$*
 .~lock.*
+
+# local rebuilds
+assignment3/workspace/rebuilds/

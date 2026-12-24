@@ -19,3 +19,8 @@ The slides were not edited. These changes were made to the generator, and the de
 - Builder: a comma-separated list of English names keeps its Hebrew order; input that contains Hebrew is always right to left; the side panel of general slides is no longer titled "API".
 - Skill: key calls come before imports when space is short; one Hebrew word for "slide"; plain user request as input.
 - Sources: added `generator`, with notes on how this system works, because slides 18-20 described the checks inaccurately.
+
+## 2026-12-24 - before submission, after `run_03`
+No slide, Skill, prompt or builder change, and no new agent run.
+- Access: `build_deck` now refuses an outline that was not written in the current run, and the agent cannot read `workspace/rebuilds/`. In all three saved runs the agent built only from its own outline, as each `trace.jsonl` and `outline.json` show.
+- Added `scripts/rebuild_deck.py`, which builds and checks the deck from `output/outline.json` without a model.
