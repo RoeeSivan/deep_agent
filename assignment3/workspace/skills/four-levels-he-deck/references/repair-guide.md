@@ -9,9 +9,9 @@ Each problem has `check`, `slide_id` and `detail`. Fix the outline, not the PPTX
 | `path` | Bare file name with a new version; outline path inside the workspace. |
 | `slide_count` | Add or merge slides until the count equals the brief. Keep every required part. |
 | `unique_ids` | Rename the repeated id, also in `depends_on`. |
-| `levels` | Add the missing `explain`, `code` or `result` slide; put levels in order 1-4. |
+| `levels` | Add the missing `explain`, `code` or `result` slide; put levels in order 1-4; set `topic` to the exact level name. |
 | `required_parts` | Add the missing role, or use the type that role requires. |
-| `shared_scenario` | Bring `get_course` and `CS420` back into that level's code slide. |
+| `shared_scenario` | Put the names listed in `detail` back into that level's code slide. |
 | `notes` | Rewrite to 20-60 words, mostly Hebrew explanation. |
 | `placeholders`, `file_text` | Replace unfinished text with real content. |
 | `code` | Correct the import, or declare the name: import it, `given`, or `depends_on`. |

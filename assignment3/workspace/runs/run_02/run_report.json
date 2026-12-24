@@ -1,0 +1,36 @@
+{
+  "run_id": "run_02",
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "file": "deck_v1.pptx",
+  "repair_rounds": 0,
+  "refused_calls": {},
+  "remaining_problems": [],
+  "error": null,
+  "limits": {
+    "model_calls": 40,
+    "repair_rounds": 2
+  },
+  "usage": {
+    "model_calls": 7,
+    "evaluator_calls": 0,
+    "seconds": 170,
+    "input_tokens": 154888,
+    "cached_tokens": 113897,
+    "output_tokens": 20346
+  },
+  "skill_evidence": {
+    "skill_read_at_step": 3,
+    "outline_written_at_step": 20,
+    "read_before_writing": true,
+    "references_read": [
+      "hebrew-and-code.md",
+      "outline-schema.md"
+    ],
+    "rules_only_in_the_skill": {
+      "level slide ids follow l<level>-mechanism/code/result": true,
+      "last mechanism bullet states the transition": true
+    }
+  },
+  "agent_final_message": "I built the deck and it passed on the first try: `build_deck` returned status **ok** for `/runs/run_02/deck_v1.pptx`, with 22 slides and no problems.\n\n- **Outline:** `/runs/run_02/outline.json`\n- **Repairs:** none needed, so there was only one build.\n- **Checks:** all passed. That covers slide count, unique ids, level order, required parts, the shared scenario, notes, sources, placeholders, code, measured output, file match, file text, bounds, text direction, font size and text overflow.\n- **Remaining problems:** none reported.\n\nThe slides follow the 22-slide plan in the skill:\n- **Opening (3 slides):** cover, learning goals, and the four levels shown as layers.\n- **Levels 1–4 (12 slides):** an explanation, a code slide and a result slide for each level. All of them use the same `get_course` tool and the CS420 question.\n- **Choosing a level (2 slides):** a comparison table and a \"how to choose\" table.\n- **How the deck was made (3 slides):** the Skill, the build process and the checks.\n- **Closing (2 slides):** summary and sources.\n\nTwo content choices you may want to know about:\n- **Output labels:** the traces, tool results, message counts and study-guide file are marked as measured, because they are copied from `measured_outputs.json`. The assistant's sentences in the examples are scripted, so I left them off the result slides instead of presenting them as real model answers.\n- **Version note:** the level 4 slides say the deck uses deepagents 0.6.8, where planning is on by default. From version 0.7 it has to be turned on."
+}

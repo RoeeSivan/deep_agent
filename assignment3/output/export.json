@@ -1,0 +1,9 @@
+{
+  "run_id": "run_03",
+  "source_file": "deck_v1.pptx",
+  "slides": 22,
+  "pdf_pages": 22,
+  "exporter": "LibreOffice 26.2.3.2",
+  "pptx_sha256": "28bd85b7a7f86ba19ae516af586df9e80f2ce15a551fb894d22e16b445633dad",
+  "pdf_sha256": "5f9a1af5860bfd9ccd3c25f9848015894117c64905864453e1bd89d14b0d3f4b"
+}

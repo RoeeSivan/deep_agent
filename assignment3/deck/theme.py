@@ -20,6 +20,7 @@ SLIDE_W, SLIDE_H, MARGIN = 13.333, 7.5, 0.6
 
 # Font sizes in points. MIN_* are the acceptance thresholds.
 TITLE_PT, BODY_PT, CARD_PT, TABLE_PT, CODE_PT, LABEL_PT, FOOTER_PT = 30, 20, 16, 15, 14, 13, 11
+LARGE_BODY_PT = 24  # bullets on slides without a side panel
 MIN_BODY_PT, MIN_CODE_PT, MIN_LABEL_PT, MIN_FOOTER_PT = 15, 14, 13, 11
 LINE_HEIGHT = 1.2
 

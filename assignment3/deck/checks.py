@@ -12,10 +12,11 @@ import re
 from pathlib import Path
 
 from pptx import Presentation
+from pptx.oxml.ns import qn
 from pptx.util import Emu
 
 from deck import theme as t
-from deck.builder import LRM, NBSP
+from deck.builder import LEVEL_NAMES, LRM, NBSP, RLM
 from deck.schema import CodeSlide, Outline
 
 MIN_SLIDES, MAX_SLIDES, MIN_LEVEL_SLIDES = 20, 24, 3
@@ -27,12 +28,13 @@ PLACEHOLDER = re.compile(r"\bTODO\b|\bTBD\b|\bFIXME\b|\bXXX\b|[Ll]orem ipsum|\[p
 LIBRARIES = {"langchain", "langchain_core", "langchain_openai", "langchain_anthropic", "langgraph", "deepagents",
              "typing", "typing_extensions", "json", "pathlib", "os", "pydantic", "dotenv", "operator", "dataclasses"}
 COURSE_TOOLS = {"get_course", "QUESTION", "CATALOG"}
+KEY_API = {1: ("ChatOpenAI", "bind_tools"), 2: ("StateGraph", ".compile("), 3: ("create_agent",), 4: ("create_deep_agent",)}
 LABELS = ("label", "topic", "origin", "depends")
 
 
 def plain(text: str) -> str:
     """Text without direction marks and code marks, for comparing the file with the outline."""
-    return text.replace(LRM, "").replace(NBSP, " ").replace("`", "").strip()
+    return text.replace(LRM, "").replace(RLM, "").replace(NBSP, " ").replace("`", "").strip()
 
 
 def problem(check, slide_id, detail):
@@ -46,7 +48,9 @@ def load_measured(workspace: Path) -> str:
         return ""
     data, parts = json.loads(file.read_text(encoding="utf-8")), []
     for level in (v for v in data.values() if isinstance(v, dict)):
-        parts += [level["trace"], json.dumps(level.get("messages_seen_per_model_call", ""))]
+        parts.append(level["trace"])
+        if "messages_seen_per_model_call" in level:
+            parts.append(f"messages_seen_per_model_call: {level['messages_seen_per_model_call']}")
         parts += [m["content"] for m in level["messages"] if m["type"] == "tool"]
         parts += [text for item in level.get("files", {}).items() for text in item]
     return "\n".join(parts)
@@ -79,6 +83,8 @@ def check_levels(outline, **_):
         missing = {"explain", "code", "result"} - {s.type for s in slides}
         if missing:
             found.append(problem("levels", None, f"level {level} has no slide of type: {', '.join(sorted(missing))}"))
+    found += [problem("levels", s.id, f"topic of level {s.level} slides must be '{LEVEL_NAMES[s.level]}'")
+              for s in outline.slides if s.level and s.topic != LEVEL_NAMES[s.level]]
     order = [s.level for s in outline.slides if s.level]
     if order != sorted(order):
         found.append(problem("levels", None, "level slides must appear in order 1, 2, 3, 4"))
@@ -98,14 +104,18 @@ def check_required_parts(outline, **_):
 
 
 def check_scenario(outline, **_):
-    """The same course and the same tool must appear in the code of every level."""
+    """The same course and tool in the code of every level, and the calls without which that level is not shown."""
     found = []
     for level in range(1, 5):
         text = "\n".join(f"{s.code}\n{s.input}" for s in outline.slides if s.type == "code" and s.level == level)
         missing = [name for name in ("get_course", "CS420") if text and name not in text]
         if missing:
             found.append(problem("shared_scenario", None, f"code slides of level {level} never mention {', '.join(missing)}"))
-    return "get_course and CS420 looked up in the code and input of each level", found
+        code = "\n".join(s.code for s in outline.slides if s.type == "code" and s.level == level)
+        absent = [name for name in KEY_API[level] if code and name not in code]
+        if absent:
+            found.append(problem("shared_scenario", None, f"code of level {level} must show {', '.join(absent)}"))
+    return "get_course, CS420 and the key API calls looked up in the code of each level", found
 
 
 # ---------- integrity ----------
@@ -227,7 +237,7 @@ def verify_file(path: Path, outline: Outline) -> list:
     for slide, spec in zip(slides, outline.slides):
         if slide.shapes.title is None or plain(slide.shapes.title.text_frame.text) != plain(spec.title):
             found.append(problem("file_match", spec.id, "title in the file differs from the outline"))
-        if not slide.has_notes_slide or slide.notes_slide.notes_text_frame.text.strip() != spec.notes:
+        if not slide.has_notes_slide or plain(slide.notes_slide.notes_text_frame.text) != plain(spec.notes):
             found.append(problem("file_match", spec.id, "notes in the file differ from the outline"))
         if spec.type == "code" and [s.text_frame.text for s in slide.shapes if s.name == "code:main"] != [spec.code]:
             found.append(problem("file_match", spec.id, "code in the file differs from the outline"))
@@ -310,7 +320,9 @@ def check_text_fits(outline, presentation, **_):
             frame, needed = shape.text_frame, 0.0
             width = (shape.width - frame.margin_left - frame.margin_right) / 914400
             for i, para in enumerate(frame.paragraphs):
-                size = max([r.font.size.pt for r in para.runs if r.font.size] or [t.CODE_PT])
+                end = para._p.find(qn("a:endParaRPr"))
+                empty = int(end.get("sz", 1800)) / 100 if end is not None else 18  # 18pt is the PowerPoint default
+                size = max([r.font.size.pt for r in para.runs if r.font.size] or [empty])
                 indent = int(para._p.pPr.get("marL", 0)) / 914400 if para._p.pPr is not None else 0
                 lines = t.count_lines(para.text, size, width - indent, mono=shape.name.startswith("code:"))
                 gap = para.space_after.pt if para.space_after and i < len(frame.paragraphs) - 1 else 0

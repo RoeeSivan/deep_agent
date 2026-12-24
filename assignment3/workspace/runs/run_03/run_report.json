@@ -1,0 +1,36 @@
+{
+  "run_id": "run_03",
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "file": "deck_v1.pptx",
+  "repair_rounds": 0,
+  "refused_calls": {},
+  "remaining_problems": [],
+  "error": null,
+  "limits": {
+    "model_calls": 40,
+    "repair_rounds": 2
+  },
+  "usage": {
+    "model_calls": 6,
+    "evaluator_calls": 0,
+    "seconds": 161,
+    "input_tokens": 136391,
+    "cached_tokens": 102936,
+    "output_tokens": 19019
+  },
+  "skill_evidence": {
+    "skill_read_at_step": 2,
+    "outline_written_at_step": 18,
+    "read_before_writing": true,
+    "references_read": [
+      "hebrew-and-code.md",
+      "outline-schema.md"
+    ],
+    "rules_only_in_the_skill": {
+      "level slide ids follow l<level>-mechanism/code/result": true,
+      "last mechanism bullet states the transition": true
+    }
+  },
+  "agent_final_message": "I built the deck and `build_deck` returned **`ok`** for `/runs/run_03/deck_v1.pptx`. It has 22 slides and the checks found no problems.\n\n- **Checks:** all passed. These cover slide count, unique ids, level order, required parts, the shared scenario, speaker notes, sources, leftover unfinished text, code, measured output, file match, file text, slide bounds, text direction, font size and text overflow.\n- **Repair rounds:** none. The first build was clean, so I made no changes and both repair rounds are unused.\n- **Outline:** `/runs/run_03/outline.json`. It follows the brief's structure:\n  - Slides 1–3: cover, learning goals and the four levels as layers.\n  - Slides 4–15: three slides per level (mechanism, code, result), all using `get_course` and `CS420`.\n  - Slides 16–17: a comparison table and a table for choosing a level.\n  - Slides 18–20: the Skill, how the deck was built and how it was checked.\n  - Slides 21–22: summary and sources.\n- **Measured output:** the output slides only quote text from `measured_outputs.json`, such as the trace lines, tool results, `messages_seen_per_model_call: [2, 4, 6]` and the study guide file. The scripted assistant sentences are left out.\n- **Version:** level 4 states that the installed version is deepagents 0.6.8, where planning is included by default, and that from 0.7 it is opt-in.\n\nThe checks are code, so they can't tell whether an explanation is clear or a slide looks right. Someone should still look through the rendered slides before teaching from the deck."
+}

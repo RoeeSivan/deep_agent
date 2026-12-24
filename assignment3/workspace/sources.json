@@ -118,6 +118,13 @@
       "url": "https://github.com/RoeeSivan/deep_agent/tree/main/assignment3/workspace/examples",
       "type": "own_example",
       "checked": "2026-12-24"
+    },
+    {
+      "id": "generator",
+      "title": "This deck generator: Skill, builder and checks (this repo)",
+      "url": "https://github.com/RoeeSivan/deep_agent/tree/main/assignment3/deck",
+      "type": "own_code",
+      "checked": "2026-12-24"
     }
   ]
 }

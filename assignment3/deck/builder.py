@@ -25,10 +25,11 @@ from deck.schema import Outline
 LEVEL_NAMES = {1: "אבני בניין", 2: "תזמור", 3: "סוכן", 4: "מסגרת עבודה לסוכן"}
 OUTPUT_LABELS = {"measured": "פלט שנמדד בהרצה", "illustration": "פלט להמחשה"}
 ORIGIN_LABELS = {"course_adapted": "קוד מותאם מהקורס", "new_example": "דוגמה חדשה"}
-LRM, NBSP = "\u200e", "\u00a0"
+LRM, RLM, NBSP = "\u200e", "\u200f", "\u00a0"
 TITLE_ONLY_LAYOUT = 5
 CONTENT_TOP, CONTENT_BOTTOM = 1.75, 6.8
 FULL_W = t.SLIDE_W - 2 * t.MARGIN
+PATH = re.compile(r"/?[A-Za-z0-9_]+(?:[./][A-Za-z0-9_]+)+|/[A-Za-z0-9_]+")  # /study_guide.md, langchain.agents
 
 
 @dataclass
@@ -65,6 +66,22 @@ def _direction(para, rtl, align=None):
     para.alignment = align or (PP_ALIGN.RIGHT if rtl else PP_ALIGN.LEFT)
 
 
+def _isolate(text):
+    """Keep file paths and dotted names in one piece inside Hebrew.
+
+    Text with no letters, such as the comma between two code names, gets a right-to-left mark:
+    otherwise a list of English names is shown in left-to-right order.
+    """
+    if not any(c.isalpha() for c in text):
+        return RLM + text + RLM
+    return PATH.sub(lambda m: LRM + m.group(0) + LRM, text)
+
+
+def notes_text(text):
+    """Speaker notes are plain text: no code marks, but code still needs direction marks."""
+    return "".join(LRM + part + LRM if i % 2 else _isolate(part) for i, part in enumerate(re.split(r"`([^`]+)`", text)))
+
+
 def _measurable(text):
     """The text as it will wrap: inline code never breaks between lines."""
     return re.sub(r"`([^`]+)`", lambda m: m.group(1).replace(" ", NBSP), text)
@@ -77,7 +94,7 @@ def _write_hebrew(para, text, size, color, bold=False):
         if not part:
             continue
         run = para.add_run()
-        run.text = LRM + part.replace(" ", NBSP) + LRM if i % 2 else part
+        run.text = LRM + part.replace(" ", NBSP) + LRM if i % 2 else _isolate(part)
         _style(run, size, color, bold, mono=bool(i % 2))
 
 
@@ -172,6 +189,9 @@ def _mono(canvas, name, x, y, w, h, text, size=t.CODE_PT, color=t.INK, is_code=F
     for i, pieces in enumerate(rows):
         para = frame.paragraphs[0] if i == 0 else frame.add_paragraph()
         _direction(para, rtl=False, align=align)
+        if not text.split("\n")[i]:  # an empty line would otherwise be 18pt high
+            props = para._p.get_or_add_endParaRPr()
+            props.set("sz", str(int(size * 100)))
         for piece, kind in pieces:
             run = para.add_run()
             run.text = piece
@@ -185,9 +205,9 @@ def _mono(canvas, name, x, y, w, h, text, size=t.CODE_PT, color=t.INK, is_code=F
 
 
 def _output(canvas, name, x, y, w, h, text):
-    """Console output is monospace LTR; an answer written in Hebrew is RTL."""
+    """Console output is monospace LTR; an answer written in Hebrew is RTL. So is any input that has Hebrew in it."""
     first = next((c for c in text if c.isalpha()), "")
-    if t.has_hebrew(first):
+    if t.has_hebrew(text if name == "input" else first):
         _hebrew(canvas, name, x, y, w, h, text.split("\n"), t.CARD_PT)
     else:
         _mono(canvas, name, x, y, w, h, text)
@@ -259,11 +279,16 @@ def _explain(canvas, spec, context):
     if spec.api:
         width = 7.6
         _rect(canvas, "panel:api", t.MARGIN, CONTENT_TOP, 4.1, CONTENT_BOTTOM - CONTENT_TOP, t.PANEL)
-        _hebrew(canvas, "api_label", t.MARGIN + 0.25, CONTENT_TOP + 0.2, 3.6, 0.3, "ה־API בקצרה", t.LABEL_PT, canvas.accent, bold=True)
+        _hebrew(canvas, "api_label", t.MARGIN + 0.25, CONTENT_TOP + 0.2, 3.6, 0.3, "ה־API בקצרה" if spec.level else "שמות מרכזיים", t.LABEL_PT, canvas.accent, bold=True)
         for i, name in enumerate(spec.api):
             _mono(canvas, f"api_{i}", t.MARGIN + 0.25, CONTENT_TOP + 0.65 + i * 0.7, 3.65, 0.55, name, bold=True)
+    size, gap = t.BODY_PT, 14
+    if not spec.api:  # a full-width list uses larger text when all of it fits
+        lines = sum(t.count_lines(_measurable(b), t.LARGE_BODY_PT, width - t.LARGE_BODY_PT * 1.1 / 72) for b in spec.bullets)
+        if (lines * t.LARGE_BODY_PT * t.LINE_HEIGHT + (len(spec.bullets) - 1) * 24) / 72 <= CONTENT_BOTTOM - CONTENT_TOP - 0.1:
+            size, gap = t.LARGE_BODY_PT, 24
     _hebrew(canvas, "body", t.SLIDE_W - t.MARGIN - width, CONTENT_TOP + 0.1, width, CONTENT_BOTTOM - CONTENT_TOP - 0.1,
-            spec.bullets, t.BODY_PT, bullets=True, gap=14)
+            spec.bullets, size, bullets=True, gap=gap)
 
 
 def _code(canvas, spec, context):
@@ -300,7 +325,7 @@ def _result(canvas, spec, context):
 
 def _table(canvas, spec, context):
     columns, widths = len(spec.headers), []
-    first = 2.2
+    first = {2: 5.0, 3: 3.6}.get(columns, 2.2)
     widths = [first] + [(FULL_W - first) / (columns - 1)] * (columns - 1)
     rows = [spec.headers, *spec.rows]
     heights = [max(t.count_lines(_measurable(cell), t.TABLE_PT, widths[c] - 0.24, bold=True) for c, cell in enumerate(row))
@@ -405,7 +430,7 @@ def add_slide(prs, spec, context) -> list:
         _header(canvas, spec, context["numbers"][spec.id], len(context["numbers"]))
     TEMPLATES[spec.type](canvas, spec, context)
     notes = slide.notes_slide.notes_text_frame
-    notes.text = spec.notes
+    notes.text = notes_text(spec.notes)
     for para in notes.paragraphs:
         _direction(para, rtl=True)
     return canvas.problems

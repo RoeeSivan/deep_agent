@@ -46,6 +46,18 @@ Facts were checked against the installed versions (deepagents 0.6.8, langchain 1
   overwrites the first result. `build_deck` must create one `Presentation`, add all slides, and save once. [slide_kit]
 - The original Skill asks for exactly one slide, so a new Skill is required. [fleet_skill]
 
+## This generator
+- One Deep Agent reads the brief, the Skill, the sources and the examples, and writes `outline.json`. [generator]
+- The Skill is instructions: structure, language rules, limits and how to repair. It does not run anything. [generator]
+- `build_deck` is ordinary Python. It validates the outline against a schema, creates one `Presentation`, adds all
+  slides, saves once, reopens the file and runs the checks. [generator]
+- The checks are code, not a model: coverage, notes and sources, code and imports, measured output, file match,
+  slide bounds, text direction, font size, and an estimate of text overflow. [generator]
+- After the first saved deck there are at most two repair rounds. A repair changes the outline and builds a new
+  version. The final status comes from the checks, not from what the agent says. [generator]
+- The checks cannot judge whether an explanation is good or a slide looks right, so a person reviews every
+  rendered slide. [generator]
+
 ## Measured and illustrative output
 - `examples/measured_outputs.json`: tool results, message order, routing, memory growth and files are measured.
 - Assistant sentences there are scripted. Present them as an illustration, never as a real model answer.

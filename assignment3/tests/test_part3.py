@@ -64,9 +64,11 @@ def put(slide_id, field, value):
     (drop("choice"), "slide_count"),
     (put("l2-result", "level", 0), "levels"),
     (lambda o: o["slides"].insert(3, o["slides"].pop(14)), "levels"),
+    (put("l4-code", "topic", "רתמת סוכן"), "levels"),
     (put("goals", "role", None), "required_parts"),
     (put("comparison", "role", "summary"), "required_parts"),
     (put("l3-code", "code", "agent = 1"), "shared_scenario"),
+    (lambda o: slide(o, "l2-code").update(code=slide(o, "l2-code")["code"].replace("graph = builder.compile()", "")), "shared_scenario"),
     (put("goals", "notes", "קצר מדי"), "notes"),
     (put("goals", "notes", "https://docs.langchain.com " * 25), "notes"),
     (put("goals", "source_ids", ["pptx"]), "sources"),
@@ -90,6 +92,36 @@ def test_the_word_todo_list_is_not_a_placeholder(workspace):
     outline = full_outline()
     slide(outline, "goals")["bullets"] = ["`write_todos` יוצר todo list", "נקודה"]
     assert build(workspace, outline)["status"] == "ok"
+
+
+def test_real_memory_counts_are_measured(workspace):
+    outline = full_outline()
+    slide(outline, "l3-result").update(output="messages_seen_per_model_call:\n[2, 4, 6]", output_kind="measured")
+    assert build(workspace, outline)["status"] == "ok"
+    slide(outline, "l3-result")["output"] = "messages_seen_per_model_call: [2, 4, 8]"
+    (workspace / "out/deck_v1.pptx").unlink()
+    assert failed(build(workspace, outline)) == {"measured_output"}
+
+
+def test_paths_and_notes_keep_their_order_in_hebrew(workspace):
+    outline = full_outline()
+    slide(outline, "l4-code")["input"] = "הכן מדריך ל-CS420 ושמור ב-/study_guide.md"
+    slide(outline, "l4-code")["notes"] += " חובה לקרוא ל-`compile()`."
+    result = build(workspace, outline)
+    assert result["status"] == "ok", result["problems"]
+    page = Presentation(str(workspace / result["path"].lstrip("/"))).slides[13]
+    assert "\u200e/study_guide.md\u200e" in next(s for s in page.shapes if s.name == "he:input").text_frame.text
+    notes = page.notes_slide.notes_text_frame.text
+    assert "`" not in notes and "\u200ecompile()\u200e" in notes
+
+
+def test_a_list_of_english_names_keeps_hebrew_order(workspace):
+    outline = full_outline()
+    slide(outline, "goals")["bullets"][0] = "הרמות: `StateGraph`, `create_agent`"
+    slide(outline, "l2-code")["input"] = "invoke עם השאלה: דרישות CS420"
+    page = Presentation(str(workspace / build(workspace, outline)["path"].lstrip("/")))
+    assert "\u200eStateGraph\u200e\u200f, \u200f\u200ecreate_agent" in _shape(page, 1, "he:body").text_frame.paragraphs[0].text
+    assert _shape(page, 7, "he:input")
 
 
 def _shape(presentation, index, name):
@@ -116,6 +148,7 @@ def _set(target, name, value):
     (lambda p: _set(_shape(p, 4, "code:main").text_frame.paragraphs[0].runs[0].font, "name", "Arial"), "direction"),
     (lambda p: _set(_shape(p, 1, "he:body").text_frame.paragraphs[0].runs[0].font, "size", Pt(9)), "font_size"),
     (lambda p: _set(_shape(p, 1, "he:body"), "height", Inches(0.2)), "text_overflow"),
+    (lambda p: _set(_shape(p, 4, "code:main").text_frame, "text", "x" + "\n" * 16), "text_overflow"),  # empty lines are 18pt high
     (lambda p: _set(_shape(p, 1, "he:body").text_frame.paragraphs[0].runs[0], "text", "TODO"), "file_text"),
 ])
 def test_damaged_file_is_caught(workspace, damage, check):

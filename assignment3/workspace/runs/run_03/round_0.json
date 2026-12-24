@@ -1,0 +1,10 @@
+{
+  "round": 0,
+  "kind": "first build",
+  "file": "deck_v1.pptx",
+  "spec": "deck_v1.spec.json",
+  "status": "ok",
+  "slide_count": 22,
+  "problems": [],
+  "failed_checks": []
+}

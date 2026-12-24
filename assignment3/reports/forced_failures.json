@@ -1,5 +1,5 @@
 {
-  "outline": "deck_v3.spec.json",
+  "outline": "outline.json",
   "cases": [
     {
       "case": "missing_level",

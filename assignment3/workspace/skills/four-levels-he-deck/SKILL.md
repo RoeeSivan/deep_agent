@@ -29,16 +29,16 @@ A 22-slide plan that covers everything. Keep the order; adapt it if the brief as
 |---|---|---|
 | 1-3 | Cover, learning goals, the four levels as an architecture | `title`/`cover`, `explain`/`goals`, `diagram`/`architecture` |
 | 4-15 | Levels 1 to 4, three slides each: mechanism, code, result | `explain`, `code`, `result` with `level` 1-4 |
-| 16-17 | Comparison table, how to choose a level | `table`/`comparison`, `explain` or `table`/`choice` |
-| 18-20 | The Skill, how this deck was made, how it was checked | roles `skill`, `process`, `checks` |
+| 16-17 | Comparison table, how to choose a level | `table`/`comparison` with the main API of each level, `table`/`choice` with three columns: need, level, reason |
+| 18-20 | The Skill, how this deck was made, how it was checked | `explain`/`skill`, `diagram`/`process`, `explain`/`checks` |
 | 21-22 | Summary, sources | `explain`/`summary`, `sources`/`sources` |
 
-What each level must teach:
+What each level must teach. The Hebrew names are fixed; use them everywhere, also as `topic`:
 
-1. **Building blocks:** messages, `ChatOpenAI`, `@tool`. The model returns a tool request; our code runs the tool.
-2. **Orchestration:** `StateGraph`, state, nodes, edges, routing, and how updates are merged into the state.
-3. **Agent:** `create_agent` supplies the model-tool loop. Show one addition: memory or middleware.
-4. **Agent harness:** `create_deep_agent` adds planning, files, Skills and delegation when needed. State the installed version, because planning is included by default in 0.6.8 but is opt-in from 0.7.
+1. **Building blocks (אבני בניין):** messages, `ChatOpenAI`, `@tool`. The model returns a tool request; our code runs the tool.
+2. **Orchestration (תזמור):** `StateGraph`, state, nodes, edges, routing, and how updates are merged into the state.
+3. **Agent (סוכן):** `create_agent` supplies the model-tool loop. Show one addition: memory or middleware.
+4. **Agent harness (מסגרת עבודה לסוכן):** `create_deep_agent` adds planning, files, Skills and delegation when needed. State the installed version, because planning is included by default in 0.6.8 but is opt-in from 0.7.
 
 Conventions of this deck:
 
@@ -47,13 +47,15 @@ Conventions of this deck:
 - The last bullet of every mechanism slide states the transition. In level 1 it starts with `מעל קריאת API ישירה:`; in levels 2-4 it starts with `לעומת הרמה הקודמת:`.
 - Every result slide says what the level saves and what the developer still owns.
 - Do not present a higher level as better quality or as required. It saves plumbing, at a cost.
+- The process slide is a flow diagram: brief, outline, `build_deck`, checks, with a loop back to the outline for repairs.
+- The Skill guides the agent; the `build_deck` code builds and checks. For these three slides use the "This generator" section of the notes and cite `generator`.
 - Process slides describe only what this system does: brief, outline, `build_deck`, checks, at most two repairs. Do not claim results you have not seen.
 
 ## Sources and output
 
 - Take facts from the notes, the examples and the sources in `sources.json`. Leave out anything they do not support.
 - `source_ids` must exist in `sources.json` and support that slide. The sources slide lists every id used in the deck.
-- Set `output_kind` to `measured` only for text copied from `measured_outputs.json`. Assistant sentences there are scripted, so mark them `illustration`.
+- Set `output_kind` to `measured` only for text copied from `measured_outputs.json`. That means the `trace` line, tool results, `messages_seen_per_model_call: [...]` and the study guide file. User questions are input, not output. Assistant sentences there are scripted, so mark them `illustration`.
 
 ## Before building
 
@@ -61,6 +63,7 @@ Conventions of this deck:
 - [ ] Each level has mechanism, code and result slides; all required roles are present.
 - [ ] Every slide has 20-60 words of Hebrew notes that explain the code, a limitation or the link to the previous slide.
 - [ ] Every name used in a code slide is imported there, listed in `given`, or comes from a slide in `depends_on`.
+- [ ] The title of every result slide is supported by the output shown on it.
 - [ ] Texts are within the limits in `outline-schema.md`, and no unfinished text remains.
 
 ## Repair
@@ -72,6 +75,8 @@ Conventions of this deck:
 | `invalid_spec` | Nothing was built. Fix every listed field and call again with the same name. Stop after three such answers. |
 | `rejected_path` | Nothing was built. Correct the path or file name only. |
 | `failed` | Report the error. Do not claim that a deck exists. |
+
+Call `build_deck` alone, after every edit has returned. An edit and a build in the same step read a half-written file.
 
 For a repair round, read `references/repair-guide.md`, fix **all** listed problems with `edit_file` on the same outline, and build once under the next version name (`deck_v2.pptx`, then `deck_v3.pptx`). **At most two repair rounds.** Shorten or split text that does not fit; never remove a required part to pass a check.
 

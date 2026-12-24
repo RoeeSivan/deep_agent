@@ -1,0 +1,21 @@
+{"step": 1, "seconds": 2.0, "event": "model_call", "input_tokens": 6862, "cached_tokens": 6746, "output_tokens": 164, "stop_reason": "tool_use", "requested_tools": ["read_file", "read_file"]}
+{"step": 2, "seconds": 2.0, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/skills/four-levels-he-deck/SKILL.md", "limit": 1000}
+{"step": 3, "seconds": 2.0, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/brief.json", "limit": 1000}
+{"step": 4, "seconds": 5.6, "event": "model_call", "input_tokens": 10097, "cached_tokens": 6858, "output_tokens": 382, "stop_reason": "tool_use", "requested_tools": ["read_file", "read_file", "ls", "read_file", "read_file"]}
+{"step": 5, "seconds": 5.6, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/sources/notes.md", "limit": 1000}
+{"step": 6, "seconds": 5.6, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/sources.json", "limit": 1000}
+{"step": 7, "seconds": 5.6, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/skills/four-levels-he-deck/references/outline-schema.md", "limit": 1000}
+{"step": 8, "seconds": 5.6, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/skills/four-levels-he-deck/references/hebrew-and-code.md", "limit": 1000}
+{"step": 9, "seconds": 5.6, "event": "tool_call", "tool": "ls", "ok": true, "path": "/examples"}
+{"step": 10, "seconds": 9.8, "event": "model_call", "input_tokens": 17750, "cached_tokens": 10095, "output_tokens": 487, "stop_reason": "tool_use", "requested_tools": ["read_file", "read_file", "read_file", "read_file", "read_file", "read_file"]}
+{"step": 11, "seconds": 9.8, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/examples/level1_building_blocks.py", "limit": 1000}
+{"step": 13, "seconds": 9.8, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/examples/level3_create_agent.py", "limit": 1000}
+{"step": 12, "seconds": 9.8, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/examples/course_tools.py", "limit": 1000}
+{"step": 15, "seconds": 9.8, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/examples/measured_outputs.json", "limit": 1000}
+{"step": 14, "seconds": 9.8, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/examples/level2_stategraph.py", "limit": 1000}
+{"step": 16, "seconds": 9.8, "event": "tool_call", "tool": "read_file", "ok": true, "file_path": "/examples/level4_deep_agent.py", "limit": 1000}
+{"step": 17, "seconds": 145.8, "event": "model_call", "input_tokens": 22506, "cached_tokens": 17748, "output_tokens": 16460, "stop_reason": "tool_use", "requested_tools": ["write_file"]}
+{"step": 18, "seconds": 145.8, "event": "tool_call", "tool": "write_file", "ok": true, "file_path": "/runs/run_03/outline.json", "characters_written": 21010}
+{"step": 19, "seconds": 154.7, "event": "model_call", "input_tokens": 38987, "cached_tokens": 22504, "output_tokens": 983, "stop_reason": "tool_use", "requested_tools": ["build_deck"]}
+{"step": 20, "seconds": 155.2, "event": "tool_call", "tool": "build_deck", "ok": true, "spec_path": "/runs/run_03/outline.json", "output_name": "deck_v1.pptx", "status": "ok", "slide_count": 22, "failed": []}
+{"step": 21, "seconds": 161.3, "event": "model_call", "input_tokens": 40189, "cached_tokens": 38985, "output_tokens": 543, "stop_reason": "end_turn", "requested_tools": []}

@@ -12,7 +12,7 @@ Top level: `title`, `language` (always `"he"`), `scenario`, `slides`.
 | `type` | `title`, `explain`, `code`, `result`, `table`, `diagram` or `sources` |
 | `title` | up to 45 characters, one line |
 | `level` | 1-4 for level slides, 0 for all others |
-| `topic` | short Hebrew label above the title, up to 30 characters; do not repeat the level number |
+| `topic` | short Hebrew label above the title, up to 30 characters. On level slides: the exact level name from `SKILL.md`, without the number |
 | `role` | level 0 only: `cover`, `goals`, `architecture`, `comparison`, `choice`, `skill`, `process`, `checks`, `summary`, `sources` |
 | `notes` | 20-60 words, mostly Hebrew |
 | `source_ids` | at least one id from `sources.json` |
@@ -39,7 +39,7 @@ Required roles: `goals`, `architecture` (type `diagram`), `comparison` (type `ta
 - `output`: up to 5 lines of 95 characters; `output_kind` as above.
 - `limitation`, `use_case`, `saved`, `developer_owns`: up to 100 characters each.
 
-**table**: `headers` 2-5, first header is the rightmost column. `rows` 2-7, each as long as `headers`. Cells up to 35 characters with 4 rows, up to 18 with more rows.
+**table**: `headers` 2-5, first header is the rightmost column. `rows` 2-7, each as long as `headers`. The first column is wider when there are 2-3 columns. Cells up to 35 characters with 4 rows, up to 18 with more rows.
 
 **diagram**
 - `kind`: `flow` (steps, right to left) or `stack` (layers; the first node is the bottom).

@@ -7,12 +7,13 @@ NOTES = ("הערה לבדיקה בלבד: השקופית מדגימה את הת�
          "המרכזית, כדי שאפשר יהיה לוודא שההערות נכתבות לקובץ הסופי.")
 TOOL_LINE = '"prerequisites": ["CS201", "CS310"]'
 CODE = {
-    1: "from course_tools import get_course\n\nprint(get_course.name)\nprint(get_course.invoke({'course_id': 'CS420'}))",
+    1: "from course_tools import get_course\nfrom langchain_openai import ChatOpenAI\n\nllm = ChatOpenAI(model='m').bind_tools([get_course])\nprint(get_course.invoke({'course_id': 'CS420'}))",
     2: "from langgraph.graph import START, MessagesState, StateGraph\nfrom langgraph.prebuilt import ToolNode\n\n"
        "builder = StateGraph(MessagesState)\nbuilder.add_node('tools', ToolNode([get_course]))\nbuilder.add_edge(START, 'tools')\ngraph = builder.compile()",
     3: "from langchain.agents import create_agent\n\nagent = create_agent(model=model, tools=[get_course])",
     4: "from deepagents import create_deep_agent\n\nagent = create_deep_agent(model=model, tools=[get_course])",
 }
+NAMES = {0: "בדיקה", 1: "אבני בניין", 2: "תזמור", 3: "סוכן", 4: "מסגרת עבודה לסוכן"}
 GIVEN = {1: [], 2: ["get_course"], 3: ["model", "get_course"], 4: ["model", "get_course"]}
 
 
@@ -20,7 +21,7 @@ def full_outline() -> dict:
     slides = []
 
     def add(id, type, title, level=0, sources=("lab1",), **fields):
-        slides.append({"id": id, "type": type, "title": title, "level": level, "topic": "בדיקה",
+        slides.append({"id": id, "type": type, "title": title, "level": level, "topic": NAMES[level],
                        "notes": NOTES, "source_ids": list(sources), **fields})
 
     bullets = ["נקודה ראשונה לבדיקה", "נקודה שנייה עם `compile()`"]
