@@ -1,5 +1,5 @@
 {
-  "outline": "tests/full_outline.py (test data)",
+  "outline": "deck_v3.spec.json",
   "cases": [
     {
       "case": "missing_level",
@@ -64,7 +64,7 @@
           {
             "slide_id": "l1-result",
             "check": "text_overflow",
-            "detail": "limitation needs about 1.33in but has 0.90in; shorten the text"
+            "detail": "limitation needs about 16.80in but has 0.90in; shorten the text"
           }
         ]
       },

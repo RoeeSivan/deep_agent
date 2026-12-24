@@ -1,0 +1,23 @@
+{
+  "round": 0,
+  "kind": "first build",
+  "file": "deck_v1.pptx",
+  "spec": "deck_v1.spec.json",
+  "status": "needs_fix",
+  "slide_count": 22,
+  "problems": [
+    {
+      "check": "measured_output",
+      "slide_id": "l3-code",
+      "detail": "not in measured_outputs.json: messages_seen_per_model_call:; quote the real output or use illustration"
+    },
+    {
+      "check": "measured_output",
+      "slide_id": "l3-result",
+      "detail": "not in measured_outputs.json: messages_seen_per_model_call: [2, 4, 6]; quote the real output or use illustration"
+    }
+  ],
+  "failed_checks": [
+    "measured_output"
+  ]
+}

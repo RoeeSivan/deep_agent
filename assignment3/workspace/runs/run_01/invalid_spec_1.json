@@ -1,0 +1,13 @@
+{
+  "requested_file": "deck_v3.pptx",
+  "status": "invalid_spec",
+  "path": null,
+  "slide_count": 0,
+  "problems": [
+    {
+      "check": "schema",
+      "slide_id": null,
+      "detail": "outline: Invalid JSON: EOF while parsing a value at line 1 column 0"
+    }
+  ]
+}

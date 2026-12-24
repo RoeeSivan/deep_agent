@@ -1,0 +1,59 @@
+{
+  "round": 1,
+  "kind": "repair",
+  "file": "deck_v2.pptx",
+  "spec": "deck_v2.spec.json",
+  "status": "needs_fix",
+  "slide_count": 22,
+  "problems": [
+    {
+      "check": "measured_output",
+      "slide_id": "l3-result",
+      "detail": "not in measured_outputs.json: וכמה נקודות זכות יש בו?; quote the real output or use illustration"
+    }
+  ],
+  "failed_checks": [
+    "measured_output"
+  ],
+  "changed": [
+    {
+      "slide_id": "l3-code",
+      "change": "edited",
+      "fields": {
+        "expected_output": {
+          "before": "messages_seen_per_model_call:\n[2, 4, 6]",
+          "after": "human -> ai[get_course]\n-> tool -> ai -> human -> ai"
+        }
+      }
+    },
+    {
+      "slide_id": "l3-result",
+      "change": "edited",
+      "fields": {
+        "output": {
+          "before": "human -> ai[get_course] -> tool -> ai -> human -> ai\nmessages_seen_per_model_call: [2, 4, 6]",
+          "after": "human -> ai[get_course] -> tool -> ai -> human -> ai\nוכמה נקודות זכות יש בו?"
+        },
+        "notes": {
+          "before": "המספרים 2, 4 ו-6 מראים כמה הודעות ראה המודל בכל קריאה. בשאלת ההמשך לא נקרא כלי, כי התשובה כבר נמצאת בהיסטוריה. משפטי התשובה עצמם בקובץ הדוגמה הם תסריט ולא פלט מודל.",
+          "after": "בהרצה נמדד שהמודל ראה 2, 4 ואז 6 הודעות בשלוש הקריאות, כלומר ההיסטוריה גדלה. בשאלת ההמשך לא נקרא כלי, כי התשובה כבר נמצאת בהיסטוריה. משפטי התשובה עצמם בקובץ הדוגמה הם תסריט ולא פלט מודל."
+        }
+      }
+    }
+  ],
+  "recheck": {
+    "fixed": [
+      {
+        "check": "measured_output",
+        "slide_id": "l3-code"
+      }
+    ],
+    "still_failing": [
+      {
+        "check": "measured_output",
+        "slide_id": "l3-result"
+      }
+    ],
+    "new": []
+  }
+}

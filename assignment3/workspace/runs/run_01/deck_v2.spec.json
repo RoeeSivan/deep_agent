@@ -1,0 +1,368 @@
+{
+  "title": "ארבע רמות ההפשטה של LangChain",
+  "language": "he",
+  "scenario": "עוזר קורס שקורא קטלוג מקומי ועונה: מה דרישות הקדם של CS420? ברמה 4 הוא גם כותב מדריך לימוד.",
+  "slides": [
+    {
+      "id": "cover",
+      "type": "title",
+      "title": "ארבע רמות ההפשטה של LangChain",
+      "level": 0,
+      "topic": "הרצאה",
+      "role": "cover",
+      "subtitle": "מקריאה למודל ועד סוכן עמוק: אותו עוזר קורס, ארבע דרכי מימוש",
+      "notes": "בהרצאה הזו נבנה את אותו עוזר קורס ארבע פעמים, בכל פעם ברמת הפשטה אחרת. המטרה היא להבין מה כל רמה חוסכת לנו, ומה עדיין נשאר באחריותנו כמפתחים.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4"]
+    },
+    {
+      "id": "goals",
+      "type": "explain",
+      "title": "מטרות ההרצאה",
+      "level": 0,
+      "topic": "מה נלמד",
+      "role": "goals",
+      "bullets": [
+        "להבין מה מוסיפה כל רמה, מאבני הבניין ועד `create_deep_agent`",
+        "לראות את אותה משימה בכל רמה: קוד, קלט ותוצאה",
+        "לבחור רמה לפי הצורך, כולל מגבלות ומה נשאר באחריות המפתח",
+        "תרחיש משותף: עוזר קורס שעונה על דרישות הקדם של CS420"
+      ],
+      "notes": "אתם מכירים Python וקריאות API, אבל לא את LangChain. לכן נתחיל מהרמה הנמוכה ביותר ונעלה בהדרגה. בכל רמה נשתמש באותו כלי ובאותו קטלוג, כדי שההבדל היחיד יהיה ההפשטה עצמה.",
+      "source_ids": ["examples"]
+    },
+    {
+      "id": "architecture",
+      "type": "diagram",
+      "title": "ארבע הרמות כשכבות",
+      "level": 0,
+      "topic": "תמונה כוללת",
+      "role": "architecture",
+      "kind": "stack",
+      "nodes": [
+        {"label": "אבני בניין", "caption": "הודעות, `ChatOpenAI` ו-`@tool`: המודל מבקש כלי, והקוד שלנו מריץ אותו"},
+        {"label": "תזמור", "caption": "`StateGraph`: מצב, צמתים וקשתות שאנחנו מגדירים במפורש"},
+        {"label": "סוכן", "caption": "`create_agent`: לולאת מודל-כלי מוכנה, ועליה זיכרון או middleware"},
+        {"label": "רתמת סוכן", "caption": "`create_deep_agent`: תכנון, קבצים, Skills והאצלה למשימות משנה"}
+      ],
+      "takeaway": "כל רמה נשענת על הקודמת וחוסכת צנרת, במחיר של פחות שליטה ישירה",
+      "notes": "השכבה התחתונה היא הבסיס, וכל שכבה מעליה עוטפת את מה שמתחתיה. למשל, `create_agent` מחזיר גרף LangGraph מקומפל. רמה גבוהה יותר אינה טובה יותר; היא פשוט כותבת עבורנו חלק מהצנרת.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4", "da_overview"]
+    },
+    {
+      "id": "l1-mechanism",
+      "type": "explain",
+      "title": "המודל מבקש, הקוד שלנו מריץ",
+      "level": 1,
+      "topic": "אבני בניין",
+      "bullets": [
+        "מודל צ'אט מקבל רשימת הודעות ומחזיר `AIMessage` עם טקסט או בקשות לכלים",
+        "`@tool` הופך פונקציה לכלי: רמזי הטיפוס הם הסכמה, וה-docstring הוא התיאור",
+        "`bind_tools` רק מודיע למודל אילו כלים קיימים; הוא לא מריץ דבר",
+        "הקוד שלנו מריץ את הכלי ומחזיר `ToolMessage` עם `tool_call_id` תואם",
+        "מעל קריאת API ישירה: הודעות וכלים מוגדרים, וסכמת הכלי נבנית מהפונקציה"
+      ],
+      "api": ["ChatOpenAI", "@tool", "bind_tools", "AIMessage", "ToolMessage"],
+      "notes": "הנקודה החשובה ברמה הזו: המודל לא מריץ שום דבר. הוא מחזיר בקשה לכלי, ואנחנו מחליטים אם ואיך להריץ אותה. ה-`tool_call_id` מחבר את התוצאה לבקשה, כדי שהמודל יידע לאיזו קריאה היא שייכת.",
+      "source_ids": ["lc_messages", "lc_tools", "lab1"]
+    },
+    {
+      "id": "l1-code",
+      "type": "code",
+      "title": "סבב אחד של קריאה לכלי",
+      "level": 1,
+      "topic": "אבני בניין",
+      "code": "from langchain_openai import ChatOpenAI\nfrom langchain_core.messages import HumanMessage, ToolMessage\nfrom course_tools import QUESTION, get_course\n\nmodel = ChatOpenAI(model=\"gpt-5.4-mini\")\nllm = model.bind_tools([get_course])\nmessages = [HumanMessage(QUESTION)]\nai = llm.invoke(messages)\nmessages.append(ai)\nfor call in ai.tool_calls:\n    result = get_course.invoke(call[\"args\"])\n    tool_msg = ToolMessage(result, tool_call_id=call[\"id\"])\n    messages.append(tool_msg)\nmessages.append(llm.invoke(messages))",
+      "code_origin": "course_adapted",
+      "depends_on": [],
+      "input": "מה דרישות הקדם של CS420?",
+      "expected_output": "human -> ai[get_course]\n-> tool -> ai",
+      "output_kind": "measured",
+      "explanation": [
+        "המודל מחזיר `tool_calls` ולא מריץ את הכלי",
+        "הלולאה על `tool_calls` כתובה בידינו"
+      ],
+      "notes": "שימו לב לשתי קריאות `invoke`: הראשונה מחזירה בקשה לכלי, והשנייה מקבלת את תוצאת הכלי ומנסחת תשובה. בין שתיהן הקוד שלנו מריץ את `get_course` ומוסיף `ToolMessage` לרשימת ההודעות.",
+      "source_ids": ["lab1", "lc_tools", "examples"]
+    },
+    {
+      "id": "l1-result",
+      "type": "result",
+      "title": "תוצאה: ארבע הודעות בסדר קבוע",
+      "level": 1,
+      "topic": "אבני בניין",
+      "output": "human -> ai[get_course] -> tool -> ai\n{\"id\": \"CS420\", ..., \"prerequisites\": [\"CS201\", \"CS310\"], ...}",
+      "output_kind": "measured",
+      "limitation": "מטפל בסבב אחד של קריאות לכלים; סבבים נוספים דורשים לולאה שנכתוב בעצמנו",
+      "use_case": "שאלה קצרה עם כלי אחד, כשרוצים לראות ולשלוט בכל הודעה",
+      "saved": "סכמת הכלי נבנית מהפונקציה, ופורמט ההודעות אחיד בין ספקי מודלים",
+      "developer_owns": "הרצת הכלי, סדר ההודעות, הלולאה ותנאי העצירה",
+      "notes": "סדר ההודעות ותוצאת הכלי נמדדו בהרצה. משפט התשובה של העוזר בקובץ הדוגמה הוא תסריט להמחשה, ולכן לא הצגנו אותו כאן כפלט אמיתי. ברמה הבאה נעביר את הלולאה הזו לגרף.",
+      "source_ids": ["examples", "lab1", "lc_messages"]
+    },
+    {
+      "id": "l2-mechanism",
+      "type": "explain",
+      "title": "הלולאה כגרף מפורש",
+      "level": 2,
+      "topic": "תזמור",
+      "bullets": [
+        "`StateGraph` מקבל סכמת מצב; צמתים הם פונקציות שמחזירות עדכון חלקי",
+        "בלי reducer עדכון דורס את המפתח; `add_messages` ממזג הודעות לרשימה",
+        "קשת רגילה הולכת תמיד לאותו צומת; קשת מותנית קוראת לפונקציית ניתוב",
+        "`ToolNode` מריץ כלים, ו-`tools_condition` מנתב ל-`tools` או ל-`END`",
+        "לעומת הרמה הקודמת: הלולאה והניתוב מוגדרים בגרף ולא בקוד חופשי"
+      ],
+      "api": ["StateGraph", "add_messages", "ToolNode", "tools_condition", "compile"],
+      "notes": "המצב הוא מילון משותף שכל צומת קורא ומעדכן. ה-reducer קובע איך עדכון מתמזג: בלעדיו ההודעה החדשה הייתה מוחקת את ההיסטוריה. חובה לקרוא ל-`compile()` לפני `invoke`, והוא בודק את מבנה הגרף.",
+      "source_ids": ["lg_graph", "lab2"]
+    },
+    {
+      "id": "l2-code",
+      "type": "code",
+      "title": "גרף עם צומת מודל וצומת כלים",
+      "level": 2,
+      "topic": "תזמור",
+      "code": "from langgraph.graph import START, StateGraph\nfrom langgraph.graph.message import add_messages\nfrom langgraph.prebuilt import ToolNode, tools_condition\nfrom course_tools import get_course\n\nclass State(TypedDict):\n    messages: Annotated[list, add_messages]\n\nllm = model.bind_tools([get_course])\ndef assistant(state: State) -> dict:\n    return {\"messages\": [llm.invoke(state[\"messages\"])]}\n\nbuilder = StateGraph(State)\nbuilder.add_node(\"assistant\", assistant)\nbuilder.add_node(\"tools\", ToolNode([get_course]))\nbuilder.add_edge(START, \"assistant\")\nbuilder.add_conditional_edges(\"assistant\", tools_condition)\nbuilder.add_edge(\"tools\", \"assistant\")\ngraph = builder.compile()",
+      "code_origin": "course_adapted",
+      "depends_on": [],
+      "given": ["model", "Annotated", "TypedDict"],
+      "input": "מה דרישות הקדם של CS420?",
+      "expected_output": "human -> ai[get_course]\n-> tool -> ai",
+      "output_kind": "measured",
+      "explanation": [
+        "`add_messages` מוסיף הודעות במקום לדרוס",
+        "`tools_condition` מחליט: כלי או סיום"
+      ],
+      "notes": "הצומת `assistant` מחזיר רק את ההודעה החדשה, וה-reducer מוסיף אותה למצב. הקשת מ-`tools` חזרה ל-`assistant` היא הלולאה שכתבנו ידנית ברמה הקודמת, ועכשיו היא חלק מהמבנה.",
+      "source_ids": ["lab2", "lg_graph", "examples"]
+    },
+    {
+      "id": "l2-result",
+      "type": "result",
+      "title": "תוצאה: אותו סדר, לולאה מובנית",
+      "level": 2,
+      "topic": "תזמור",
+      "output": "human -> ai[get_course] -> tool -> ai\n{\"id\": \"CS420\", ..., \"prerequisites\": [\"CS201\", \"CS310\"], ...}",
+      "output_kind": "measured",
+      "limitation": "יותר קוד ללולאה סטנדרטית; `compile()` לא מתריע על צומת שאף קשת לא מגיעה אליו",
+      "use_case": "זרימה עם צעדים או הסתעפויות שרוצים להגדיר ולבדוק במפורש",
+      "saved": "הרצת הכלים והניתוב מוכנים, ומיזוג ההודעות במצב נעשה אוטומטית",
+      "developer_owns": "תכנון המצב, הניתוב ותנאי העצירה",
+      "notes": "הפלט זהה לרמה הראשונה, וזה מכוון: אותה משימה, מבנה אחר. היתרון הוא שהגרף יכול לבצע כמה סבבי כלים בלי קוד נוסף. המחיר הוא יותר שורות עבור לולאה שחוזרת כמעט בכל מערכת.",
+      "source_ids": ["examples", "lg_graph", "lab2"]
+    },
+    {
+      "id": "l3-mechanism",
+      "type": "explain",
+      "title": "לולאת מודל-כלי מוכנה",
+      "level": 3,
+      "topic": "סוכן",
+      "bullets": [
+        "סוכן הוא מודל שקורא לכלים בלולאה עד שהמשימה הושלמה",
+        "`create_agent` מספק את הלולאה ומחזיר גרף LangGraph מקומפל",
+        "זיכרון קצר טווח דורש `checkpointer` ו-`thread_id` שמזהה את השיחה",
+        "`MemorySaver` שומר בזיכרון התהליך בלבד; המצב אובד כשהתהליך מסתיים",
+        "לעומת הרמה הקודמת: אין צורך להגדיר צמתים וקשתות ללולאה הסטנדרטית"
+      ],
+      "api": ["create_agent", "checkpointer", "MemorySaver", "thread_id"],
+      "notes": "התוספת שנראה כאן היא זיכרון. אפשרות אחרת היא middleware, שמוסיף נקודות חיבור סביב צעדי המודל והכלים, למשל רישום, ניסיונות חוזרים או הגבלת מספר קריאות. מתחת לפני השטח זה עדיין גרף.",
+      "source_ids": ["lc_agents", "lc_memory", "lc_middleware", "lab3"]
+    },
+    {
+      "id": "l3-code",
+      "type": "code",
+      "title": "סוכן עם זיכרון קצר טווח",
+      "level": 3,
+      "topic": "סוכן",
+      "code": "from langchain.agents import create_agent\nfrom langgraph.checkpoint.memory import MemorySaver\nfrom course_tools import get_course\n\nagent = create_agent(\n    model=model,\n    tools=[get_course],\n    system_prompt=\"You are a course assistant.\",\n    checkpointer=MemorySaver(),\n)\nconfig = {\"configurable\": {\"thread_id\": \"student-1\"}}\nfor text in questions:\n    result = agent.invoke(\n        {\"messages\": [{\"role\": \"user\", \"content\": text}]},\n        config,\n    )",
+      "code_origin": "course_adapted",
+      "depends_on": [],
+      "given": ["model", "questions"],
+      "input": "שתי שאלות באותו thread: דרישות CS420, ואז נקודות זכות",
+      "expected_output": "human -> ai[get_course]\n-> tool -> ai -> human -> ai",
+      "output_kind": "measured",
+      "explanation": [
+        "`thread_id` מחבר את שתי השאלות לשיחה אחת",
+        "השאלה השנייה רואה את כל ההיסטוריה"
+      ],
+      "notes": "הרשימה `questions` מכילה את השאלה על CS420 ואת שאלת ההמשך על נקודות הזכות. בזכות ה-`checkpointer` וה-`thread_id`, בקריאה השנייה המודל מקבל את כל ההודעות הקודמות ויודע למה מתייחסת המילה בו.",
+      "source_ids": ["lab3", "lc_memory", "examples"]
+    },
+    {
+      "id": "l3-result",
+      "type": "result",
+      "title": "תוצאה: ההיסטוריה גדלה בכל קריאה",
+      "level": 3,
+      "topic": "סוכן",
+      "output": "human -> ai[get_course] -> tool -> ai -> human -> ai\nוכמה נקודות זכות יש בו?",
+      "output_kind": "measured",
+      "limitation": "פחות שליטה ישירה בזרימה מאשר בגרף מפורש; `MemorySaver` אובד בסוף התהליך",
+      "use_case": "עוזר שיחה עם כמה כלים ושאלות המשך באותה שיחה",
+      "saved": "הלולאה, הניתוב לכלים והזיכרון לפי `thread_id` מוכנים",
+      "developer_owns": "הכלים, הנחיית המערכת, המגבלות ובחירת ה-checkpointer",
+      "notes": "בהרצה נמדד שהמודל ראה 2, 4 ואז 6 הודעות בשלוש הקריאות, כלומר ההיסטוריה גדלה. בשאלת ההמשך לא נקרא כלי, כי התשובה כבר נמצאת בהיסטוריה. משפטי התשובה עצמם בקובץ הדוגמה הם תסריט ולא פלט מודל.",
+      "source_ids": ["examples", "lc_memory", "lab3"]
+    },
+    {
+      "id": "l4-mechanism",
+      "type": "explain",
+      "title": "תכנון, קבצים, Skills והאצלה",
+      "level": 4,
+      "topic": "רתמת סוכן",
+      "bullets": [
+        "`create_deep_agent` שומר על אותה לולאה ומוסיף תכנון, קבצים, Skills ותתי-סוכנים",
+        "בגרסה 0.6.8 שבשימוש כאן `write_todos` כלול כברירת מחדל; מ-0.7 התכנון הוא opt-in",
+        "Skills נטענים בהדרגה: שם ותיאור בהתחלה, `SKILL.md` המלא רק כשהוא רלוונטי",
+        "`FilesystemBackend` עם `virtual_mode=True` ממפה את `/` של הסוכן לתיקייה אמיתית",
+        "לעומת הרמה הקודמת: הרתמה מספקת כלים מובנים לתכנון, לקבצים ולהאצלה דרך `task`"
+      ],
+      "api": ["create_deep_agent", "write_todos", "FilesystemBackend", "task", "read_file"],
+      "notes": "המונח רתמה מתאר את מה שעוטף את הלולאה: כלים מובנים והנחיות. האצלה נעשית בכלי `task`, ותת-סוכן מותאם לא יורש את ה-Skills של הסוכן הראשי. חשוב לציין גרסה, כי התנהגות התכנון השתנתה ב-0.7.",
+      "source_ids": ["da_overview", "da_skills", "da_backends", "lab4"]
+    },
+    {
+      "id": "l4-code",
+      "type": "code",
+      "title": "סוכן עמוק שכותב מדריך לימוד",
+      "level": 4,
+      "topic": "רתמת סוכן",
+      "code": "from deepagents import create_deep_agent\nfrom deepagents.backends import FilesystemBackend\nfrom course_tools import get_course\n\nbackend = FilesystemBackend(\n    root_dir=root_dir, virtual_mode=True\n)\nagent = create_deep_agent(\n    model=model,\n    tools=[get_course],\n    system_prompt=\"Plan, then write files.\",\n    backend=backend,\n)\nresult = agent.invoke(\n    {\"messages\": [{\"role\": \"user\", \"content\": TASK}]}\n)",
+      "code_origin": "course_adapted",
+      "depends_on": [],
+      "given": ["model", "root_dir", "TASK"],
+      "input": "הכן מדריך לימוד ל-CS420 ושמור ב-/study_guide.md",
+      "expected_output": "ai[write_todos] -> tool\n-> ai[get_course] -> tool\n-> ai[write_file] -> tool -> ai\nUpdated file /study_guide.md",
+      "output_kind": "measured",
+      "explanation": [
+        "`get_course` הוא אותו כלי מהרמות הקודמות",
+        "`backend` קובע איפה נכתבים הקבצים"
+      ],
+      "notes": "הקוד כמעט זהה לרמה השלישית: מודל, כלים והנחיה. ההבדל הוא ה-`backend` והכלים המובנים שמגיעים איתו. את `write_todos` ואת `write_file` לא כתבנו בעצמנו; הרתמה מספקת אותם.",
+      "source_ids": ["lab4", "da_backends", "examples"]
+    },
+    {
+      "id": "l4-result",
+      "type": "result",
+      "title": "תוצאה: תוכנית, קריאה לכלי וקובץ",
+      "level": 4,
+      "topic": "רתמת סוכן",
+      "output": "human -> ai[write_todos] -> tool -> ai[get_course] -> tool -> ai[write_file] -> tool -> ai\n# מדריך לימוד: CS420\n1. כלים\n2. גרפים\n3. Skills",
+      "output_kind": "measured",
+      "limitation": "יותר צעדים וטוקנים; מוגזם לשאלה קצרה עם כלי אחד או שניים",
+      "use_case": "משימה רב-שלבית שמייצרת קבצים, כמו מדריך לימוד",
+      "saved": "תכנון, כלי קבצים, Skills והאצלה מובנים, בלי לכתוב אותם בעצמנו",
+      "developer_owns": "הכלים, ההרשאות והנתיבים: ה-backend לא מגביל כלי Python שכתבנו",
+      "notes": "הסוכן קודם כתב תוכנית, אחר כך קרא לכלי שלנו, ובסוף כתב את הקובץ. תוכן הקובץ נמדד. שימו לב למגבלה: ה-backend מגביל את כלי הקבצים המובנים, אבל כל כלי Python שלנו חייב לבדוק נתיבים בעצמו.",
+      "source_ids": ["examples", "lab4", "da_overview", "da_backends"]
+    },
+    {
+      "id": "comparison",
+      "type": "table",
+      "title": "השוואה בין ארבע הרמות",
+      "level": 0,
+      "topic": "השוואה",
+      "role": "comparison",
+      "headers": ["רמה", "API מרכזי", "מה חוסכת", "מה נשאר אצלנו"],
+      "rows": [
+        ["אבני בניין", "`ChatOpenAI`, `@tool`", "סכמת כלי והודעות אחידות", "הלולאה והרצת הכלים"],
+        ["תזמור", "`StateGraph`", "הרצת כלים ומיזוג מצב", "מצב, ניתוב ותנאי עצירה"],
+        ["סוכן", "`create_agent`", "הלולאה וזיכרון לפי שיחה", "כלים, הנחיה ומגבלות"],
+        ["רתמת סוכן", "`create_deep_agent`", "תכנון, קבצים ו-Skills", "הרשאות, נתיבים ועלות"]
+      ],
+      "notes": "קראו את הטבלה משמאל לימין כמעבר של אחריות: ככל שעולים, יותר צנרת עוברת לספרייה. אבל העמודה האחרונה אף פעם לא מתרוקנת. הכלים, הנתונים, ההרשאות והבדיקות תמיד נשארים אצלנו.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4"]
+    },
+    {
+      "id": "choice",
+      "type": "table",
+      "title": "איך בוחרים רמה",
+      "level": 0,
+      "topic": "בחירה",
+      "role": "choice",
+      "headers": ["הצורך", "רמה מתאימה"],
+      "rows": [
+        ["שאלה אחת, כלי אחד, שקיפות מלאה", "אבני בניין"],
+        ["זרימה עם הסתעפויות מוגדרות", "תזמור עם `StateGraph`"],
+        ["שיחה עם כלים וזיכרון", "סוכן עם `create_agent`"],
+        ["משימה רב-שלבית שכותבת קבצים", "רתמה עם `create_deep_agent`"]
+      ],
+      "notes": "בוחרים לפי הצורך ולא לפי מה שנראה מתקדם. רמה גבוהה לא מבטיחה איכות טובה יותר, ולא כל מערכת צריכה אותה. לשאלה קצרה סוכן עמוק מוסיף צעדים וטוקנים בלי תועלת.",
+      "source_ids": ["lab4", "examples"]
+    },
+    {
+      "id": "skill",
+      "type": "explain",
+      "title": "ה-Skill שמאחורי המצגת",
+      "level": 0,
+      "topic": "Skill",
+      "role": "skill",
+      "bullets": [
+        "ה-Skill המקורי `fleet-slide` מבקש שקופית אחת בדיוק, ולכן נכתב Skill חדש",
+        "ה-Skill החדש מגדיר מבנה של 22 שקופיות, מוסכמות ומגבלות טקסט",
+        "הוא נטען בהדרגה: תיאור קצר בהתחלה, ההוראות המלאות רק כשהבקשה מתאימה",
+        "הפניות נפרדות לסכמה, לעברית ולתיקון נקראות רק כשצריך"
+      ],
+      "notes": "זה אותו עיקרון של טעינה הדרגתית שראינו ברמה הרביעית. הסוכן רואה בהתחלה רק שם ותיאור, וקורא את `SKILL.md` המלא כשהבקשה מתאימה. כך ההנחיות הארוכות לא תופסות מקום בכל שיחה.",
+      "source_ids": ["fleet_skill", "da_skills"]
+    },
+    {
+      "id": "process",
+      "type": "explain",
+      "title": "איך נבנתה המצגת",
+      "level": 0,
+      "topic": "תהליך",
+      "role": "process",
+      "bullets": [
+        "בריף: קהל, מטרות, תרחיש ומספר שקופיות",
+        "מתווה JSON שנכתב לפי הסכמה, מהערות המקורות ומהדוגמאות",
+        "`build_deck` יוצר `Presentation` אחד, מוסיף את כל השקופיות ושומר פעם אחת",
+        "בדיקות אוטומטיות, ולכל היותר שני סבבי תיקון של המתווה"
+      ],
+      "notes": "הכלי המקורי `build_slide` יצר מצגת חדשה ושמר אותה בכל קריאה, כך שקריאה שנייה באותו שם דרסה את הראשונה. לכן `build_deck` בונה מצגת אחת ושומר פעם אחת. הסוכן כותב רק את המתווה.",
+      "source_ids": ["slide_kit", "pptx", "examples"]
+    },
+    {
+      "id": "checks",
+      "type": "explain",
+      "title": "איך נבדקה המצגת",
+      "level": 0,
+      "topic": "בדיקות",
+      "role": "checks",
+      "bullets": [
+        "לפני הבנייה: מספר שקופיות, מזהים ייחודיים ורמות לפי הסדר",
+        "קוד: כל שם מיובא, מוגדר ב-`given` או מגיע משקופית קודמת",
+        "פלט שמסומן measured מצוטט מ-`measured_outputs.json`; משפטי העוזר הם המחשה",
+        "`build_deck` פותח את הקובץ מחדש ובודק גלישת טקסט, כיוון וגופנים"
+      ],
+      "notes": "הבדיקות מפרידות בין מה שנמדד לבין מה שהוא המחשה. תוצאות כלים, סדר הודעות וקבצים נמדדו בהרצה, ואילו משפטי העוזר נכתבו כתסריט. כשבדיקה נכשלת מתקנים את המתווה ובונים מחדש.",
+      "source_ids": ["examples", "pptx"]
+    },
+    {
+      "id": "summary",
+      "type": "explain",
+      "title": "סיכום",
+      "level": 0,
+      "topic": "סיכום",
+      "role": "summary",
+      "bullets": [
+        "אבני בניין: המודל מבקש כלי, והקוד שלנו מריץ אותו",
+        "`StateGraph`: הלולאה כגרף מפורש עם מצב, צמתים וקשתות",
+        "`create_agent`: לולאה מוכנה, ועליה זיכרון או middleware",
+        "`create_deep_agent`: תכנון, קבצים, Skills והאצלה כשצריך",
+        "רמה גבוהה חוסכת צנרת ולא מבטיחה איכות; הכלים והבדיקות נשארים שלנו"
+      ],
+      "notes": "המסר המרכזי: אותה משימה אפשר לממש בכל ארבע הרמות. ההבדל הוא כמה צנרת כותבים בעצמנו וכמה שליטה ישירה נשארת. התחילו מהרמה הנמוכה שמספיקה לצורך, ועלו רק כשהצנרת מתחילה להכביד.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4", "lc_middleware"]
+    },
+    {
+      "id": "sources",
+      "type": "sources",
+      "title": "מקורות",
+      "level": 0,
+      "topic": "מקורות",
+      "role": "sources",
+      "notes": "כל העובדות במצגת נלקחו מהמעבדות של הקורס, מהתיעוד הרשמי ומהדוגמאות שנכתבו לתרגיל. הגרסאות שנבדקו הן deepagents 0.6.8, langchain 1.3.4 ו-langgraph 1.2.4, וההתנהגות עשויה להשתנות בגרסאות חדשות.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4", "slide_kit", "fleet_skill", "lc_messages", "lc_tools", "lg_graph", "lc_agents", "lc_memory", "lc_middleware", "da_overview", "da_skills", "da_backends", "pptx", "examples"]
+    }
+  ]
+}

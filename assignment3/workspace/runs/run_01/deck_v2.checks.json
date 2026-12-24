@@ -1,0 +1,132 @@
+{
+  "status": "needs_fix",
+  "kind": "deterministic",
+  "file": "deck_v2.pptx",
+  "checks": [
+    {
+      "group": "coverage",
+      "name": "slide_count",
+      "passed": true,
+      "evidence": "22 slides, brief asks for 22",
+      "problems": []
+    },
+    {
+      "group": "coverage",
+      "name": "unique_ids",
+      "passed": true,
+      "evidence": "22 unique ids",
+      "problems": []
+    },
+    {
+      "group": "coverage",
+      "name": "levels",
+      "passed": true,
+      "evidence": "content slides per level: 1: 3, 2: 3, 3: 3, 4: 3",
+      "problems": []
+    },
+    {
+      "group": "coverage",
+      "name": "required_parts",
+      "passed": true,
+      "evidence": "slides by role: goals=goals, architecture=architecture, comparison=comparison, process=process, sources=sources",
+      "problems": []
+    },
+    {
+      "group": "coverage",
+      "name": "shared_scenario",
+      "passed": true,
+      "evidence": "get_course and CS420 looked up in the code and input of each level",
+      "problems": []
+    },
+    {
+      "group": "integrity",
+      "name": "notes",
+      "passed": true,
+      "evidence": "notes have 25-34 words",
+      "problems": []
+    },
+    {
+      "group": "integrity",
+      "name": "sources",
+      "passed": true,
+      "evidence": "17 sources cited, 17 listed",
+      "problems": []
+    },
+    {
+      "group": "integrity",
+      "name": "placeholders",
+      "passed": true,
+      "evidence": "all outline fields searched",
+      "problems": []
+    },
+    {
+      "group": "integrity",
+      "name": "code",
+      "passed": true,
+      "evidence": "4 code slides parsed, imports and names resolved",
+      "problems": []
+    },
+    {
+      "group": "integrity",
+      "name": "measured_output",
+      "passed": false,
+      "evidence": "8 measured outputs compared with the saved run",
+      "problems": [
+        {
+          "check": "measured_output",
+          "slide_id": "l3-result",
+          "detail": "not in measured_outputs.json: וכמה נקודות זכות יש בו?; quote the real output or use illustration"
+        }
+      ]
+    },
+    {
+      "group": "file",
+      "name": "file_match",
+      "passed": true,
+      "evidence": "reopened deck_v2.pptx: 22 slides; titles, notes and code compared",
+      "problems": []
+    },
+    {
+      "group": "file",
+      "name": "file_text",
+      "passed": true,
+      "evidence": "text of every slide and note searched",
+      "problems": []
+    },
+    {
+      "group": "layout",
+      "name": "bounds",
+      "passed": true,
+      "evidence": "349 shapes compared with the slide edges",
+      "problems": []
+    },
+    {
+      "group": "layout",
+      "name": "direction",
+      "passed": true,
+      "evidence": "199 Hebrew paragraphs RTL, 99 code paragraphs LTR",
+      "problems": []
+    },
+    {
+      "group": "layout",
+      "name": "font_size",
+      "passed": true,
+      "evidence": "smallest sizes: he 13.0pt, latin 11.0pt, code 14.0pt",
+      "problems": []
+    },
+    {
+      "group": "layout",
+      "name": "text_overflow",
+      "passed": true,
+      "evidence": "219 text boxes measured",
+      "problems": []
+    }
+  ],
+  "problems": [
+    {
+      "check": "measured_output",
+      "slide_id": "l3-result",
+      "detail": "not in measured_outputs.json: וכמה נקודות זכות יש בו?; quote the real output or use illustration"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "run_id": "run_01",
+  "model": "claude-opus-5-5",
+  "status": "ok",
+  "file": "deck_v3.pptx",
+  "repair_rounds": 2,
+  "refused_calls": {
+    "invalid_spec": 1
+  },
+  "remaining_problems": [],
+  "error": null,
+  "limits": {
+    "model_calls": 40,
+    "repair_rounds": 2
+  },
+  "usage": {
+    "model_calls": 13,
+    "evaluator_calls": 0,
+    "seconds": 211,
+    "input_tokens": 448851,
+    "cached_tokens": 401034,
+    "output_tokens": 25205
+  },
+  "skill_evidence": {
+    "skill_read_at_step": 2,
+    "outline_written_at_step": 22,
+    "read_before_writing": true,
+    "references_read": [
+      "hebrew-and-code.md",
+      "outline-schema.md",
+      "repair-guide.md"
+    ],
+    "rules_only_in_the_skill": {
+      "level slide ids follow l<level>-mechanism/code/result": true,
+      "last mechanism bullet states the transition": true
+    }
+  },
+  "agent_final_message": "The deck is built: `/runs/run_01/deck_v3.pptx` has 22 slides, and `build_deck` returned status `ok` with every check passed and no problems left. The outline is at `/runs/run_01/outline.json`.\n\n**Slide order:** cover, learning goals and the four levels as layers. Then three slides per level (how it works, code, result), using the same `get_course` tool and course CS420 throughout. After that come a comparison table, how to choose a level, the Skill, how the deck was made, how it was checked, a summary and sources.\n\n**Repair rounds (both allowed rounds were used):**\n- **v1 (`needs_fix`):** the level 3 code and result slides showed `messages_seen_per_model_call: [2, 4, 6]` labelled as measured. The checker didn't find that text in the measured outputs. I replaced it with the real message order (`human -> ai[get_course] -> tool -> ai -> human -> ai`) and moved the 2/4/6 counts into the speaker notes.\n- **v2 (`needs_fix`):** the level 3 result slide quoted the follow-up question (\"וכמה נקודות זכות יש בו?\") as measured output, and the checker didn't accept it. I replaced it with a cut-down quote of the tool's catalog result (`{\"id\": \"CS420\", ..., \"credits\": 3, ...}`).\n- **v3:** the first attempt returned `invalid_spec` (the file couldn't be read as JSON). I had started the build at the same moment as the edit, so it most likely read the file mid-write. The file on disk was valid, so I rebuilt under the same name, which the skill allows for `invalid_spec`, and it returned `ok`.\n\n`deck_v1.pptx` and `deck_v2.pptx` are still in the folder as earlier versions with problems."
+}

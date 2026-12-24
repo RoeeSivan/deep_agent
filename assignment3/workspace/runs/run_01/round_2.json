@@ -1,0 +1,32 @@
+{
+  "round": 2,
+  "kind": "repair",
+  "file": "deck_v3.pptx",
+  "spec": "deck_v3.spec.json",
+  "status": "ok",
+  "slide_count": 22,
+  "problems": [],
+  "failed_checks": [],
+  "changed": [
+    {
+      "slide_id": "l3-result",
+      "change": "edited",
+      "fields": {
+        "output": {
+          "before": "human -> ai[get_course] -> tool -> ai -> human -> ai\nוכמה נקודות זכות יש בו?",
+          "after": "human -> ai[get_course] -> tool -> ai -> human -> ai\n{\"id\": \"CS420\", ..., \"credits\": 3, ...}"
+        }
+      }
+    }
+  ],
+  "recheck": {
+    "fixed": [
+      {
+        "check": "measured_output",
+        "slide_id": "l3-result"
+      }
+    ],
+    "still_failing": [],
+    "new": []
+  }
+}
