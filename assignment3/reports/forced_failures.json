@@ -1,0 +1,79 @@
+{
+  "outline": "tests/full_outline.py (test data)",
+  "cases": [
+    {
+      "case": "missing_level",
+      "injected": "all level 3 slides removed",
+      "found": {
+        "status": "needs_fix",
+        "slide_count": 19,
+        "problems": [
+          {
+            "check": "slide_count",
+            "slide_id": null,
+            "detail": "19 slides; the deck needs 20-24"
+          },
+          {
+            "check": "levels",
+            "slide_id": null,
+            "detail": "level 3 has 0 content slides; it needs at least 3"
+          },
+          {
+            "check": "levels",
+            "slide_id": null,
+            "detail": "level 3 has no slide of type: code, explain, result"
+          }
+        ]
+      },
+      "handled": "level 3 restored in the outline, deck rebuilt as a new version",
+      "after": {
+        "status": "ok",
+        "slide_count": 22,
+        "problems": []
+      }
+    },
+    {
+      "case": "output_outside_folder",
+      "injected": "output_name = ../escape.pptx",
+      "found": {
+        "status": "rejected_path",
+        "slide_count": 0,
+        "problems": [
+          {
+            "check": "path",
+            "slide_id": null,
+            "detail": "output_name must be a bare file name such as deck_v1.pptx (no folders, no '..')"
+          }
+        ]
+      },
+      "file_written_outside": false,
+      "handled": "request refused before building; a bare file name was used",
+      "after": {
+        "status": "ok",
+        "slide_count": 22,
+        "problems": []
+      }
+    },
+    {
+      "case": "layout_violation",
+      "injected": "text of slide l1-result made 40 times longer",
+      "found": {
+        "status": "needs_fix",
+        "slide_count": 22,
+        "problems": [
+          {
+            "slide_id": "l1-result",
+            "check": "text_overflow",
+            "detail": "limitation needs about 1.33in but has 0.90in; shorten the text"
+          }
+        ]
+      },
+      "handled": "text shortened in the outline (font size not reduced), deck rebuilt",
+      "after": {
+        "status": "ok",
+        "slide_count": 22,
+        "problems": []
+      }
+    }
+  ]
+}

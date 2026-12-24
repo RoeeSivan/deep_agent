@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 OutputKind = Literal["measured", "illustration"]
+Role = Literal["cover", "goals", "architecture", "comparison", "choice", "skill", "process", "checks", "summary", "sources"]
 
 
 class Strict(BaseModel):
@@ -18,6 +19,7 @@ class SlideBase(Strict):
     title: Text
     level: int = Field(ge=0, le=4, description="1-4 for the abstraction levels, 0 for general slides")
     topic: Text = Field(description="Short Hebrew label shown above the title")
+    role: Role | None = Field(default=None, description="Purpose of a general (level 0) slide")
     notes: Text = Field(description="Hebrew speaker notes, about 20-60 words")
     source_ids: list[Text] = Field(min_length=1)
 
@@ -38,6 +40,7 @@ class CodeSlide(SlideBase):
     code: Annotated[str, StringConstraints(min_length=1)]
     code_origin: Literal["course_adapted", "new_example"]
     depends_on: list[Text] = Field(description="Ids of earlier slides whose code this code needs; may be empty")
+    given: list[Text] = Field(default=[], max_length=6, description="Names used here but defined or imported off the slide")
     input: Text
     expected_output: Text
     output_kind: OutputKind

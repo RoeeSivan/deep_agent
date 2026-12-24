@@ -24,7 +24,8 @@
         "tool_calls": [],
         "content": "דרישות הקדם של CS420 הן CS201 ו-CS310."
       }
-    ]
+    ],
+    "trace": "human -> ai[get_course] -> tool -> ai"
   },
   "level2": {
     "messages": [
@@ -50,7 +51,8 @@
         "tool_calls": [],
         "content": "דרישות הקדם של CS420 הן CS201 ו-CS310."
       }
-    ]
+    ],
+    "trace": "human -> ai[get_course] -> tool -> ai"
   },
   "level3": {
     "messages": [
@@ -91,7 +93,8 @@
       2,
       4,
       6
-    ]
+    ],
+    "trace": "human -> ai[get_course] -> tool -> ai -> human -> ai"
   },
   "level4": {
     "messages": [
@@ -144,6 +147,7 @@
     ],
     "files": {
       "study_guide.md": "# מדריך לימוד: CS420\n\n1. כלים\n2. גרפים\n3. Skills\n"
-    }
+    },
+    "trace": "human -> ai[write_todos] -> tool -> ai[get_course] -> tool -> ai[write_file] -> tool -> ai"
   }
 }

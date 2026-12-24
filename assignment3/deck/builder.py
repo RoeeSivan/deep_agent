@@ -279,9 +279,11 @@ def _code(canvas, spec, context):
     _hebrew(canvas, "output_label", side_x, y + 1.0, side_w, 0.28, f"תוצאה צפויה · {OUTPUT_LABELS[spec.output_kind]}", t.LABEL_PT, canvas.accent, bold=True)
     _output(canvas, "output", side_x, y + 1.3, side_w, 1.15, spec.expected_output)
     _rect(canvas, "rule", side_x, y + 2.55, side_w, 0.02, t.LINE)
-    _hebrew(canvas, "explanation", side_x, y + 2.7, side_w, 1.95, spec.explanation, t.CARD_PT, bullets=True, gap=6)
+    _hebrew(canvas, "explanation", side_x, y + 2.7, side_w, 1.55, spec.explanation, t.CARD_PT, bullets=True, gap=6)
     needs = "קוד קודם: אין" if not spec.depends_on else "קוד קודם: שקופית " + ", ".join(str(context["numbers"][i]) for i in spec.depends_on)
-    _hebrew(canvas, "depends", side_x, CONTENT_BOTTOM - 0.28, side_w, 0.28, needs, t.LABEL_PT, t.MUTED)
+    if spec.given:
+        needs = [needs, "מוגדר מראש: " + ", ".join(f"`{name}`" for name in spec.given)]
+    _hebrew(canvas, "depends", side_x, CONTENT_BOTTOM - 0.75, side_w, 0.75, needs, t.LABEL_PT, t.MUTED, anchor=MSO_ANCHOR.BOTTOM)
 
 
 def _result(canvas, spec, context):

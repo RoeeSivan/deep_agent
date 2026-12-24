@@ -60,6 +60,11 @@ def describe(messages):
     return rows
 
 
+def trace(rows):
+    """One line that shows who acted, in order."""
+    return " -> ".join(f"{r['type']}[{', '.join(r['tool_calls'])}]" if r["tool_calls"] else r["type"] for r in rows)
+
+
 def run_all() -> dict:
     out = {}
     for name, module in (("level1", level1), ("level2", level2)):
@@ -73,6 +78,8 @@ def run_all() -> dict:
         messages = level4.run(ScriptedModel(replies=replies, seen=[]), root)
         out["level4"] = {"messages": describe(messages),
                          "files": {p.name: p.read_text(encoding="utf-8") for p in Path(root).glob("*.md")}}
+    for result in out.values():
+        result["trace"] = trace(result["messages"])
     return {"note": "Assistant text is scripted (illustration). Tool results, routing, memory and files are measured.", **out}
 
 
@@ -81,6 +88,6 @@ if __name__ == "__main__":
     data = run_all()
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for level in ("level1", "level2", "level3", "level4"):
-        print(level, "->", [r["tool_calls"] or r["type"] for r in data[level]["messages"]])
+        print(f"{level}: {data[level]['trace']}")
     print("level3 messages seen per model call:", data["level3"]["messages_seen_per_model_call"])
     print("level4 files:", list(data["level4"]["files"]))

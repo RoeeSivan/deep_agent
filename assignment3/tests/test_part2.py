@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 from pptx import Presentation
 
-from deck.tools import build_deck_file, make_build_deck, plain
+from deck.checks import plain
+from deck.tools import build_deck_file, make_build_deck
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = json.loads((ROOT / "tests/fixtures/sample_outline.json").read_text(encoding="utf-8"))

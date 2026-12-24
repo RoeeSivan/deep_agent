@@ -8,7 +8,8 @@ from langchain_core.tools import tool
 from pptx import Presentation
 from pydantic import ValidationError
 
-from deck.builder import LRM, NBSP, build_presentation
+from deck.builder import build_presentation
+from deck.checks import check_deck, load_measured, verify_file
 from deck.paths import PathRejected, resolve_output, resolve_spec
 from deck.schema import Outline
 
@@ -18,33 +19,15 @@ def load_sources(workspace: Path) -> dict:
     return {s["id"]: s for s in data["sources"]}
 
 
-def plain(text: str) -> str:
-    """Text without direction marks and code marks, for comparing the file with the outline."""
-    return text.replace(LRM, "").replace(NBSP, " ").replace("`", "").strip()
-
-
 def schema_problems(error: ValidationError) -> list:
     return [{"check": "schema", "slide_id": None, "detail": f"{'.'.join(map(str, e['loc'])) or 'outline'}: {e['msg']}"}
             for e in error.errors()]
 
 
-def verify_file(path: Path, outline: Outline) -> list:
-    """Reopen the saved file and compare slide count, titles and notes with the outline."""
-    slides = list(Presentation(str(path)).slides)
-    problems = []
-    if len(slides) != len(outline.slides):
-        problems.append({"check": "slide_count", "slide_id": None, "detail": f"file has {len(slides)}, outline has {len(outline.slides)}"})
-    for slide, spec in zip(slides, outline.slides):
-        if slide.shapes.title is None or plain(slide.shapes.title.text_frame.text) != plain(spec.title):
-            problems.append({"check": "title_written", "slide_id": spec.id, "detail": "title in the file differs from the outline"})
-        if not slide.has_notes_slide or slide.notes_slide.notes_text_frame.text.strip() != spec.notes:
-            problems.append({"check": "notes_written", "slide_id": spec.id, "detail": "notes in the file differ from the outline"})
-    return problems
-
-
-def build_deck_file(workspace: Path, output_dir: Path, spec_path: str, output_name: str) -> dict:
+def build_deck_file(workspace: Path, output_dir: Path, spec_path: str, output_name: str, brief: dict | None = None) -> dict:
     """The logic behind the tool; also used without an LLM.
 
+    With a brief, the full acceptance checks run on the saved file; without it, only the build checks.
     status: ok | needs_fix (file exists, problems listed) | invalid_spec | rejected_path | failed
     """
     def report(status, problems, path=None, count=0):
@@ -73,23 +56,33 @@ def build_deck_file(workspace: Path, output_dir: Path, spec_path: str, output_na
         presentation.save(str(output))
         problems += verify_file(output, outline)
         count = len(Presentation(str(output)).slides)
+        acceptance = None
+        if brief:
+            acceptance = check_deck(output, outline, sources, brief, load_measured(workspace))
+            known = {(p["slide_id"], p["check"]) for p in problems}
+            problems += [p for p in acceptance["problems"] if (p["slide_id"], p["check"]) not in known]
     except Exception as error:  # the agent must get a clear failure, never a false success
         return report("failed", [{"check": "build", "slide_id": None, "detail": f"{type(error).__name__}: {error}"}])
     shutil.copyfile(spec_file, output.with_suffix(".spec.json"))
-    return report("needs_fix" if problems else "ok", problems, "/" + str(output.relative_to(workspace.resolve())), count)
+    result = report("needs_fix" if problems else "ok", problems, "/" + str(output.relative_to(workspace.resolve())), count)
+    if acceptance:
+        result["checks"] = {c["name"]: "passed" if c["passed"] else "failed" for c in acceptance["checks"]}
+        report_file = output.with_suffix(".checks.json")
+        report_file.write_text(json.dumps({"status": result["status"], **acceptance}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
 
 
-def make_build_deck(workspace: Path, output_dir: Path):
+def make_build_deck(workspace: Path, output_dir: Path, brief: dict | None = None):
     """Create the agent tool, fixed to one workspace and one output folder."""
 
     @tool
     def build_deck(spec_path: str, output_name: str) -> dict:
-        """Build one complete PowerPoint deck from an outline JSON file, then reopen and verify it.
+        """Build one complete PowerPoint deck from an outline JSON file, then reopen and check it.
 
         Args:
             spec_path: Workspace path of the outline, for example /runs/<run>/outline.json.
             output_name: Bare file name with a version, for example deck_v1.pptx. Existing files are not overwritten.
         """
-        return build_deck_file(workspace, output_dir, spec_path, output_name)
+        return build_deck_file(workspace, output_dir, spec_path, output_name, brief)
 
     return build_deck
