@@ -1,0 +1,149 @@
+{
+  "note": "Assistant text is scripted (illustration). Tool results, routing, memory and files are measured.",
+  "level1": {
+    "messages": [
+      {
+        "type": "human",
+        "tool_calls": [],
+        "content": "מה דרישות הקדם של CS420?"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [
+          "get_course"
+        ],
+        "content": ""
+      },
+      {
+        "type": "tool",
+        "tool_calls": [],
+        "content": "{\"id\": \"CS420\", \"name\": \"מערכות סוכנים\", \"credits\": 3, \"prerequisites\": [\"CS201\", \"CS310\"], \"topics\": [\"כלים\", \"גרפים\", \"Skills\"]}"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [],
+        "content": "דרישות הקדם של CS420 הן CS201 ו-CS310."
+      }
+    ]
+  },
+  "level2": {
+    "messages": [
+      {
+        "type": "human",
+        "tool_calls": [],
+        "content": "מה דרישות הקדם של CS420?"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [
+          "get_course"
+        ],
+        "content": ""
+      },
+      {
+        "type": "tool",
+        "tool_calls": [],
+        "content": "{\"id\": \"CS420\", \"name\": \"מערכות סוכנים\", \"credits\": 3, \"prerequisites\": [\"CS201\", \"CS310\"], \"topics\": [\"כלים\", \"גרפים\", \"Skills\"]}"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [],
+        "content": "דרישות הקדם של CS420 הן CS201 ו-CS310."
+      }
+    ]
+  },
+  "level3": {
+    "messages": [
+      {
+        "type": "human",
+        "tool_calls": [],
+        "content": "מה דרישות הקדם של CS420?"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [
+          "get_course"
+        ],
+        "content": ""
+      },
+      {
+        "type": "tool",
+        "tool_calls": [],
+        "content": "{\"id\": \"CS420\", \"name\": \"מערכות סוכנים\", \"credits\": 3, \"prerequisites\": [\"CS201\", \"CS310\"], \"topics\": [\"כלים\", \"גרפים\", \"Skills\"]}"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [],
+        "content": "דרישות הקדם של CS420 הן CS201 ו-CS310."
+      },
+      {
+        "type": "human",
+        "tool_calls": [],
+        "content": "וכמה נקודות זכות יש בו?"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [],
+        "content": "3 נקודות זכות."
+      }
+    ],
+    "messages_seen_per_model_call": [
+      2,
+      4,
+      6
+    ]
+  },
+  "level4": {
+    "messages": [
+      {
+        "type": "human",
+        "tool_calls": [],
+        "content": "הכן מדריך לימוד ל-CS420 ושמור אותו בקובץ /study_guide.md"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [
+          "write_todos"
+        ],
+        "content": ""
+      },
+      {
+        "type": "tool",
+        "tool_calls": [],
+        "content": "Updated todo list to [{'content': 'קריאת הקטלוג', 'status': 'in_progress'}, {'content': 'כתיבת המדריך', 'status': 'pending'}]"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [
+          "get_course"
+        ],
+        "content": ""
+      },
+      {
+        "type": "tool",
+        "tool_calls": [],
+        "content": "{\"id\": \"CS420\", \"name\": \"מערכות סוכנים\", \"credits\": 3, \"prerequisites\": [\"CS201\", \"CS310\"], \"topics\": [\"כלים\", \"גרפים\", \"Skills\"]}"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [
+          "write_file"
+        ],
+        "content": ""
+      },
+      {
+        "type": "tool",
+        "tool_calls": [],
+        "content": "Updated file /study_guide.md"
+      },
+      {
+        "type": "ai",
+        "tool_calls": [],
+        "content": "המדריך נשמר."
+      }
+    ],
+    "files": {
+      "study_guide.md": "# מדריך לימוד: CS420\n\n1. כלים\n2. גרפים\n3. Skills\n"
+    }
+  }
+}

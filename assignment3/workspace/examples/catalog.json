@@ -1,0 +1,9 @@
+{
+  "note": "Fictional course catalog written for this assignment.",
+  "courses": [
+    {"id": "CS101", "name": "מבוא למדעי המחשב", "credits": 5, "prerequisites": [], "topics": ["משתנים", "לולאות", "פונקציות"]},
+    {"id": "CS201", "name": "מבני נתונים", "credits": 4, "prerequisites": ["CS101"], "topics": ["רשימות", "עצים", "גיבוב"]},
+    {"id": "CS310", "name": "למידת מכונה", "credits": 4, "prerequisites": ["CS201"], "topics": ["רגרסיה", "סיווג", "הערכה"]},
+    {"id": "CS420", "name": "מערכות סוכנים", "credits": 3, "prerequisites": ["CS201", "CS310"], "topics": ["כלים", "גרפים", "Skills"]}
+  ]
+}
