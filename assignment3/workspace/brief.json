@@ -1,0 +1,15 @@
+{
+  "title": "ארבע רמות ההפשטה של LangChain",
+  "language": "he",
+  "audience": "סטודנטים למדעי המחשב שמכירים Python וקריאות API, אבל לא מכירים את LangChain",
+  "goals": [
+    "להסביר מה כל רמה מוסיפה: אבני בניין, StateGraph, create_agent ו-create_deep_agent",
+    "להראות את אותה משימה ממומשת בכל רמה, עם קוד, קלט ותוצאה",
+    "לעזור לבחור רמה לפי הצורך, כולל מגבלות ומה נשאר באחריות המפתח"
+  ],
+  "scenario": "עוזר קורס שקורא קטלוג מקומי ועונה: מה דרישות הקדם של CS420? ברמה 4 הוא גם כותב מדריך לימוד.",
+  "slide_count": 22,
+  "allowed_sources": "sources.json",
+  "source_notes": "sources/notes.md",
+  "examples": "examples/"
+}

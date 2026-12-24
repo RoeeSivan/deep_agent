@@ -1,0 +1,214 @@
+{
+  "title": "מצגת בדיקה",
+  "language": "he",
+  "scenario": "עוזר קורס",
+  "slides": [
+    {
+      "id": "cover",
+      "type": "title",
+      "title": "ארבע רמות ההפשטה של LangChain",
+      "level": 0,
+      "topic": "פתיחה",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "lab1"
+      ],
+      "subtitle": "אותו עוזר קורס, ארבע דרכים לממש אותו (Python 3.12)"
+    },
+    {
+      "id": "arch",
+      "type": "diagram",
+      "title": "ארבע שכבות, זו מעל זו",
+      "level": 0,
+      "topic": "ארכיטקטורה",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "da_overview",
+        "lab4"
+      ],
+      "kind": "stack",
+      "nodes": [
+        {
+          "label": "ChatOpenAI + @tool",
+          "caption": "המודל מבקש פעולה, והקוד שלנו מריץ אותה"
+        },
+        {
+          "label": "StateGraph",
+          "caption": "מגדירים State, צמתים וקשתות (כולל ניתוב)"
+        },
+        {
+          "label": "create_agent",
+          "caption": "לולאת מודל וכלים מוכנה, עם זיכרון ו-Middleware"
+        },
+        {
+          "label": "create_deep_agent",
+          "caption": "תכנון, קבצים, Skills והאצלה לפי הצורך"
+        }
+      ],
+      "takeaway": "רמה גבוהה חוסכת חיבורים, אבל לא מבטיחה איכות"
+    },
+    {
+      "id": "l2-explain",
+      "type": "explain",
+      "title": "`StateGraph`: זרימה מפורשת",
+      "level": 2,
+      "topic": "תזמור",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "lg_graph",
+        "lab2"
+      ],
+      "bullets": [
+        "State הוא המידע המשותף לכל הצמתים (TypedDict)",
+        "צומת הוא פונקציה שמחזירה עדכון חלקי, למשל `{\"messages\": [...]}`",
+        "קשת רגילה קובעת את הצעד הבא; קשת מותנית בוחרת אותו בזמן ריצה",
+        "חובה לקרוא ל-`compile()` לפני `invoke()`"
+      ],
+      "api": [
+        "StateGraph(State)",
+        "add_node(name, fn)",
+        "add_conditional_edges(...)",
+        "compile()"
+      ]
+    },
+    {
+      "id": "l2-flow",
+      "type": "diagram",
+      "title": "הלולאה כגרף",
+      "level": 2,
+      "topic": "תזמור",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "lab2"
+      ],
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "START",
+          "caption": "שאלת הסטודנט נכנסת ל-State"
+        },
+        {
+          "label": "assistant",
+          "caption": "המודל עונה או מבקש כלי"
+        },
+        {
+          "label": "tools",
+          "caption": "`ToolNode` מריץ את `get_course`"
+        }
+      ],
+      "loop_label": "התוצאה חוזרת אל המודל",
+      "loop_to": 1,
+      "takeaway": "הניתוב הוא קוד שלנו, ולכן אפשר לבדוק אותו"
+    },
+    {
+      "id": "l2-code",
+      "type": "code",
+      "title": "עוזר הקורס כ-`StateGraph`",
+      "level": 2,
+      "topic": "תזמור",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "lab2",
+        "examples"
+      ],
+      "code": "class State(TypedDict):\n    messages: Annotated[list, add_messages]\n\ndef assistant(state: State) -> dict:\n    # מחזיר עדכון חלקי למצב\n    return {\"messages\": [llm.invoke(state[\"messages\"])]}\n\nbuilder = StateGraph(State)\nbuilder.add_node(\"assistant\", assistant)\nbuilder.add_node(\"tools\", ToolNode([get_course]))\nbuilder.add_edge(START, \"assistant\")\nbuilder.add_conditional_edges(\"assistant\", tools_condition)\nbuilder.add_edge(\"tools\", \"assistant\")\ngraph = builder.compile()",
+      "code_origin": "course_adapted",
+      "depends_on": [],
+      "input": "מה דרישות הקדם של CS420?",
+      "expected_output": "human -> assistant\n-> tools -> assistant",
+      "output_kind": "measured",
+      "explanation": [
+        "`tools_condition` מנתב לכלים או לסיום",
+        "הקשת מ-tools סוגרת את הלולאה"
+      ]
+    },
+    {
+      "id": "l2-result",
+      "type": "result",
+      "title": "מה קיבלנו, ומה המחיר",
+      "level": 2,
+      "topic": "תזמור",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "lab2",
+        "examples"
+      ],
+      "output": "{\"id\": \"CS420\", \"credits\": 3, \"prerequisites\": [\"CS201\", \"CS310\"]}",
+      "output_kind": "measured",
+      "limitation": "יותר קוד עבור לולאה סטנדרטית (מודל, כלי, מודל)",
+      "use_case": "תהליך עם שלבים קבועים, אישור אנושי או 2-3 מסלולים",
+      "saved": "ניהול המצב, הרצת הכלים והמעבר בין הצמתים",
+      "developer_owns": "תכנון ה-State, הניתוב, תנאי העצירה והבדיקות"
+    },
+    {
+      "id": "compare",
+      "type": "table",
+      "title": "השוואה בין הרמות",
+      "level": 0,
+      "topic": "השוואה",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "da_overview"
+      ],
+      "headers": [
+        "רמה",
+        "API מרכזי",
+        "מי מריץ כלים",
+        "מתי לבחור"
+      ],
+      "rows": [
+        [
+          "1. אבני בניין",
+          "`ChatOpenAI`, `@tool`",
+          "הקוד שלנו",
+          "קריאה אחת או שתיים"
+        ],
+        [
+          "2. תזמור",
+          "`StateGraph`",
+          "`ToolNode` בגרף",
+          "זרימה מיוחדת (ניתוב, אישורים)"
+        ],
+        [
+          "3. סוכן",
+          "`create_agent`",
+          "הלולאה המוכנה",
+          "עוזר עם 1-5 כלים"
+        ],
+        [
+          "4. מסגרת עבודה",
+          "`create_deep_agent`",
+          "הלולאה, כולל כלי קבצים",
+          "משימה ארוכה שמפיקה קבצים"
+        ]
+      ]
+    },
+    {
+      "id": "sources",
+      "type": "sources",
+      "title": "מקורות",
+      "level": 0,
+      "topic": "מקורות",
+      "notes": "הערת מרצה לדוגמה: השקופית הזו בודקת את התבנית בלבד, עם טקסט עברי ומונחים באנגלית כמו StateGraph, כדי לוודא שהכיוון, הגופן והיישור נשמרים בקובץ הסופי גם אחרי פתיחה מחדש.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4",
+        "slide_kit",
+        "fleet_skill",
+        "lc_messages",
+        "lc_tools",
+        "lg_graph",
+        "lc_agents",
+        "lc_memory",
+        "lc_middleware",
+        "da_overview",
+        "da_skills",
+        "da_backends",
+        "pptx",
+        "examples"
+      ]
+    }
+  ]
+}

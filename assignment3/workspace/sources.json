@@ -114,7 +114,7 @@
     },
     {
       "id": "examples",
-      "title": "Course assistant examples (new code written for this assignment)",
+      "title": "Course assistant examples (new code, this repo)",
       "url": "https://github.com/RoeeSivan/deep_agent/tree/main/assignment3/workspace/examples",
       "type": "own_example",
       "checked": "2026-12-24"
